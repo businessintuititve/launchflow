@@ -19,6 +19,12 @@ __pycache__/
 .venv/
 venv/
 
+# Secrets - never commit real env files, only *.env.example templates
+.env
+**/.env
+*.env.local
+**/*.env.local
+
 # TLS certs (regenerable, not credentials)
 .certs/
 
