@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>OPD</title>
+
+        <meta charset="utf-8">
+        <meta name="HandheldFriendly" content="true">
+        <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=2,user-scalable=yes,minimal-ui"/>
+        <meta name="apple-mobile-web-app-capable" content="yes"/>
+        <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">
+        <link rel="stylesheet" href="../lib/jquery/jquery-ui-1.10.4.custom.min.74a56eea.css">
+        <link rel="stylesheet" href="../lib/chart/c3-0.4.10.min.91de9ba9.css">
+        <link rel="stylesheet" href="../components/select2/select2.d62b26ab.css"/>
+        <link rel="stylesheet" href="../components/ngDialog/css/ngDialog.min.9df3a622.css"/>
+        <link rel="stylesheet" href="../components/ngDialog/css/ngDialog-theme-default.min.bca46d27.css"/>
+        <link rel="stylesheet" href="../components/ngDialog/css/ngDialog-theme-plain.min.70ac5675.css"/>
+        <link rel="stylesheet" href="../components/ng-tags-input/ng-tags-input.bootstrap.min.aede31ae.css"/>
+        <link rel="stylesheet" href="../components/ng-tags-input/ng-tags-input.min.0387e1ac.css"/>
+
+        <!-- All styles from the microfrontends available -->
+        <link rel="stylesheet" href="../micro-frontends-dist/shared.min.442204d8.css"/>
+        <link rel="stylesheet" href="../micro-frontends-dist/ipd.min.7315b6af.css"/>
+        <link rel="stylesheet" href="../micro-frontends-dist/next-ui.min.6acbdcd9.css"/>
+        <link rel="stylesheet" href="clinical.min.ebc62710.css">
+
+    </head>
+    <body ng-app="consultation">
+        <div ng-controller="ClinicalController" ng-class="{'retro-mode':retrospectiveClass()}" id="ClinicalController">
+            <div ng-include src="'../common/ui-helper/messages.html'"></div>
+            <div ng-show="showTeleConsultationWindow" draggable-div class="tele-consultation ng-hide" id="tele-consultation">
+                <div class="tele-consultation-header">
+                    <h3 class="heading">Tele Consultation</h3>
+                    <h3 class="close" ng-click="closeTeleConsultation()">
+                        <i class="fa fa-close"></i>
+                    </h3>
+                </div>
+                <div id="tele-consultation-meet"></div>
+            </div>
+            <div class="opd-wrapper">
+                <div ui-view="content" id="view-content" class="opd-content-wrapper"></div>
+            </div>
+        </div>
+        <link rel="stylesheet" href="../components/offline/themes/{{getLocaleCSS()}}.css">
+
+        <script src="https://meet.jit.si/external_api.js"></script>
+
+        <script src="../components/jquery/jquery.min.397754ba.js"></script>
+        <script src="../lib/jquery/jquery-ui-1.10.4.custom.min.79b5f6b1.js"></script>
+        <script src="../lib/modernizr.custom.80690.73fde8af.js"></script>
+        <script src="../lib/chart/d3-3.5.5.min.5936da76.js"></script>
+        <script src="../lib/chart/c3-0.4.10.min.f3ef5114.js"></script>
+
+        <script src="../components/lodash/dist/lodash.min.cd62e1be.js"></script>
+        <script src="../components/jquery.cookie/jquery.cookie.1e3faa7f.js"></script>
+        <script src="../components/keyboardjs/dist/keyboard.min.fc6a5fdf.js"></script>
+        <script src="../components/angular/angular.min.9324788c.js"></script>
+        <script src="../components/ng-tags-input/ng-tags-input.min.c05010be.js"></script>
+        <script src="../components/angular-sanitize/angular-sanitize.min.a2b6e354.js"></script>
+        <script src="../components/angular-animate/angular-animate.min.9c53961c.js"></script>
+        <script src="../components/angular-bindonce/bindonce.min.c74d2035.js"></script>
+        <script src="../components/angular-recursion/angular-recursion.min.5312f6cb.js"></script>
+        <script src="../components/ngInfiniteScroll/build/ng-infinite-scroll.min.034381f5.js"></script>
+        <script src="../components/moment/min/moment-with-locales.min.65a5016e.js"></script>
+        <script src="../components/select2/select2.min.764d92c4.js"></script>
+        <script src="../components/angular-ui-select2/src/select2.d71728e8.js"></script>
+        <script src="../components/angular-ui-router/release/angular-ui-router.min.0ef20b23.js"></script>
+        <script src="../components/fastclick/lib/fastclick.327df78f.js"></script>
+        <script src="../components/ngDialog/js/ngDialog.min.4ff11f0c.js"></script>
+        <script src="../components/stacktrace-js/dist/stacktrace.min.8d6d800f.js"></script>
+        <script src="../components/ng-clip/dest/ng-clip.min.9e130867.js"></script>
+        <script src="../components/zeroclipboard/dist/ZeroClipboard.min.e498ae53.js"></script>
+        <script src="../components/jquery.scrollTo/jquery.scrollTo.min.fa6dd96a.js"></script>
+        <script src="../components/angular-translate/angular-translate.min.b7676c94.js"></script>
+        <script src="../components/angular-cookies/angular-cookies.min.cf2f7ed8.js"></script>
+        <script src="../components/angular-translate-loader-static-files/angular-translate-loader-static-files.min.0d0f49cc.js"></script>
+        <script src="../components/angular-translate-storage-cookie/angular-translate-storage-cookie.min.060a90ea.js"></script>
+        <script src="../components/angular-translate-storage-local/angular-translate-storage-local.min.a1c79dec.js"></script>
+        <script src="../components/angular-translate-handler-log/angular-translate-handler-log.min.10dd069b.js"></script>
+        <script src="../components/angular-file-upload/dist/angular-file-upload.min.36eff238.js"></script>
+        <script src="../components/angular-elastic/elastic.5f4647d6.js"></script>
+        <script src="../lib/angular-workers/dist/angular-workers.be75983f.js"></script>
+
+        <!-- Adding react since an micro-frontend will be used -->
+        <script src="../components/react/react.production.min.63d498e1.js"></script>
+        <script src="../components/react-dom/react-dom.production.min.c5abc875.js"></script>
+
+        <script src="../components/bahmni-form-controls/helpers.e3dcf178.js"></script>
+        <script src="../components/bahmni-form-controls/bundle.37fbc120.js"></script>
+
+
+        <!-- polyfill to add angular feature which will allow easy loading of mfe into angular component -->
+        <script src="../micro-frontends-dist/shared.min.6c027a19.js"></script>
+
+        <!-- load the ipd mfe as angular components -->
+        <script src="../micro-frontends-dist/ipd.min.c1828f60.js"></script>
+        <script src="../micro-frontends-dist/next-ui.min.9fd2daf0.js"></script>
+
+        <script src="clinical.min.317054d3.js"></script>
+
+        <script src="clinical.min.web.d0669adc.js"></script>
+
+        <script src="/bahmni_config/openmrs/apps/customDisplayControl/js/customControl.js"></script>
+        <script src="/bahmni_config/openmrs/apps/clinical/formConditions.js"></script>
+        <script src="/implementation_config/openmrs/apps/clinical/formConditions.js"></script>
+        <script src="/bahmni_config/openmrs/apps/clinical/common/diagnosisServiceConfig.js"></script>
+
+        <!-- HTML to PDF -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.41/pdfmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.32/vfs_fonts.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
+
+        <!-- Marked -->
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+        <!-- CareOS Instruction Bot -->
+        <style>
+          .careos-bot-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+          }
+          .careos-bot-modal {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+          }
+          .careos-bot-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+          }
+          .careos-bot-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+          }
+          .careos-bot-header p {
+            font-size: 14px;
+            opacity: 0.9;
+          }
+          .careos-bot-content {
+            padding: 40px 30px;
+          }
+          .careos-bot-step {
+            margin-bottom: 32px;
+            display: flex;
+            gap: 20px;
+          }
+          .careos-bot-step:last-child {
+            margin-bottom: 0;
+          }
+          .careos-bot-number {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+          }
+          .careos-bot-step-content h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 6px;
+            font-weight: 600;
+          }
+          .careos-bot-step-content p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+          }
+          .careos-bot-step-content strong {
+            color: #667eea;
+            font-weight: 600;
+          }
+          .careos-bot-highlight {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #555;
+          }
+          .careos-bot-footer {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            text-align: center;
+            border-top: 1px solid #eee;
+          }
+          .careos-bot-footer button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+          }
+          .careos-bot-footer button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+          }
+          .careos-bot-footer button:active {
+            transform: translateY(0);
+          }
+          .careos-bot-feature-list {
+            list-style: none;
+            margin-top: 12px;
+          }
+          .careos-bot-feature-list li {
+            padding: 6px 0;
+            color: #666;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+          .careos-bot-feature-list li:before {
+            content: "✓";
+            color: #667eea;
+            font-weight: bold;
+            font-size: 14px;
+          }
+        </style>
+        <script>
+        (function() {
+          var showBot = function() {
+            var hash = window.location.hash;
+            var isSearchPage = hash.indexOf('/patient/search') !== -1 || hash === '#/default/patient/search' || hash === '';
+            
+            if (isSearchPage && !sessionStorage.getItem('careos_bot_shown')) {
+              sessionStorage.setItem('careos_bot_shown', 'true');
+              setTimeout(function() {
+                var overlay = document.createElement('div');
+                overlay.className = 'careos-bot-overlay';
+                overlay.id = 'careos-bot-overlay';
+                overlay.innerHTML = '<div class="careos-bot-modal">' +
+                  '<div class="careos-bot-header">' +
+                    '<h1>Welcome to CareOS</h1>' +
+                    '<p>Your comprehensive relational EHR view</p>' +
+                  '</div>' +
+                  '<div class="careos-bot-content">' +
+                    '<div class="careos-bot-step">' +
+                      '<div class="careos-bot-number">1</div>' +
+                      '<div class="careos-bot-step-content">' +
+                        '<h3>Select a Patient</h3>' +
+                        '<p>Click on any patient from the list to open their chart and view their medical records.</p>' +
+                        '<div class="careos-bot-highlight">You\'ll see the standard EHR view with patient information, diagnoses, medications, and more.</div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="careos-bot-step">' +
+                      '<div class="careos-bot-number">2</div>' +
+                      '<div class="careos-bot-step-content">' +
+                        '<h3>Click the CareOS Relational Tab</h3>' +
+                        '<p>Once in the patient\'s chart, look for the <strong>"CareOS Relational"</strong> tab next to the "General" tab at the top.</p>' +
+                        '<div class="careos-bot-highlight">This tab gives you a relational view showing how all the patient\'s medical data is connected.</div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="careos-bot-step">' +
+                      '<div class="careos-bot-number">3</div>' +
+                      '<div class="careos-bot-step-content">' +
+                        '<h3>Explore the Relational View</h3>' +
+                        '<p>In the CareOS view, you can:</p>' +
+                        '<ul class="careos-bot-feature-list">' +
+                          '<li>See all problems, medications, allergies, and labs at a glance</li>' +
+                          '<li>Click any item to see what other records are connected to it</li>' +
+                          '<li>Understand relationships between diagnoses, treatments, and test results</li>' +
+                          '<li>Toggle between relational and traditional views</li>' +
+                        '</ul>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="careos-bot-footer">' +
+                    '<button onclick="document.getElementById(\'careos-bot-overlay\').remove()">Got it! Let\'s go</button>' +
+                  '</div>' +
+                '</div>';
+                document.body.appendChild(overlay);
+              }, 800);
+            }
+          };
+          
+          window.addEventListener('load', showBot);
+          window.addEventListener('hashchange', function() {
+            if (window.location.hash.indexOf('/patient/search') !== -1) {
+              sessionStorage.removeItem('careos_bot_shown');
+              showBot();
+            }
+          });
+        })();
+        </script>
+    </body>
+</html>

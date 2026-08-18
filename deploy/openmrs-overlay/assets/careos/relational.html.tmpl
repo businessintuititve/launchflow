@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CareOS Relational View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:#0d0f0a; --panel:#14170f; --surface:#1b1f16; --border:#2a2f22;
+    --text:#f3f5ee; --muted:#9aa08c; --muted2:#c7ccbb;
+    --lime:#c4ff4d; --lime-dim:#9fd12f; --danger:#ff6b5b; --danger-soft:#3a1512;
+    --ring:rgba(196,255,77,0.55);
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:'Space Grotesk',ui-sans-serif,system-ui,-apple-system,sans-serif; }
+  a { color:inherit; }
+  .wrap { padding:14px 16px 28px; max-width:1200px; margin:0 auto; }
+
+  /* Header */
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px;
+    flex-wrap:wrap; margin-bottom:14px; }
+  .pt { display:flex; align-items:center; gap:12px; min-width:0; }
+  .avatar { width:42px; height:42px; border-radius:12px; background:var(--lime);
+    color:#111; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; flex:none; }
+  .pt h1 { font-size:19px; margin:0; font-weight:600; letter-spacing:-0.01em; }
+  .pt .sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .brand { font-size:11px; text-transform:uppercase; letter-spacing:0.18em; color:var(--muted);
+    display:flex; align-items:center; gap:7px; }
+  .brand b { color:var(--lime); font-weight:700; letter-spacing:0.18em; }
+
+  /* Toggle */
+  .toggle { display:inline-flex; padding:4px; gap:4px; background:var(--panel);
+    border:1px solid var(--border); border-radius:12px; }
+  .toggle button { border:0; cursor:pointer; padding:8px 16px; border-radius:8px; font-size:13px;
+    font-weight:600; font-family:inherit; background:transparent; color:var(--muted2);
+    display:flex; align-items:center; gap:7px; transition:all .12s; }
+  .toggle button.active { background:var(--lime); color:#111; }
+  .toggle button.active.basic { background:#e9ecdf; }
+
+  /* Connections bar */
+  .connbar { min-height:52px; background:var(--panel); border:1px solid var(--border);
+    border-radius:12px; padding:11px 14px; margin-bottom:12px; font-size:13px; }
+  .connbar .hint { color:var(--muted); }
+  .connsel { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .connsel .k { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .connsel .v { font-weight:600; }
+  .conngroups { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:6px; }
+  .conng { display:flex; align-items:center; gap:8px; }
+  .conng .lbl { font-size:11px; font-weight:600; color:var(--lime-dim); display:flex; align-items:center; gap:5px; }
+  .conng.danger .lbl { color:var(--danger); }
+  .pill { padding:2px 9px; border-radius:8px; font-size:12px; background:rgba(196,255,77,0.12);
+    color:var(--muted2); border:1px solid rgba(196,255,77,0.18); }
+  .conng.danger .pill { background:var(--danger-soft); color:#ffb3aa; border-color:rgba(255,107,91,0.3); }
+
+  /* Stats row */
+  .stats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .stat { font-size:12px; color:var(--muted); }
+  .badge { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:9px;
+    font-size:12px; font-weight:600; background:rgba(196,255,77,0.1); border:1px solid rgba(196,255,77,0.2); color:var(--lime); }
+  .badge.warn { background:rgba(255,107,91,0.1); border-color:rgba(255,107,91,0.25); color:#ffb3aa; }
+
+  /* Lanes (relational) */
+  .lanes { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:900px){ .lanes { grid-template-columns:1fr; } }
+  .lane { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px; }
+  .lane h3 { margin:0 0 9px; font-size:11px; text-transform:uppercase; letter-spacing:.09em;
+    color:var(--muted); display:flex; align-items:center; gap:7px; }
+  .lane h3 .ct { color:var(--muted); background:var(--surface); border-radius:6px; padding:1px 7px; font-size:11px; }
+  .chips { display:flex; flex-direction:column; gap:7px; max-height:420px; overflow:auto; }
+  .chip { text-align:left; width:100%; border:1px solid var(--border); background:var(--surface);
+    color:var(--text); border-radius:10px; padding:9px 11px; cursor:pointer; font-family:inherit;
+    transition:all .1s; }
+  .chip:hover { border-color:var(--lime-dim); }
+  .chip .t { font-size:13px; font-weight:500; display:flex; align-items:center; gap:6px; }
+  .chip .s { font-size:11px; color:var(--muted); margin-top:2px; }
+  .chip.sel { background:var(--lime); color:#111; border-color:var(--lime); box-shadow:0 0 0 3px var(--ring); }
+  .chip.sel .s { color:#2c3a06; }
+  .chip.conn { border-color:var(--lime-dim); box-shadow:0 0 0 2px var(--ring); }
+  .chip.dim { opacity:.4; }
+  .chip .warn { color:var(--danger); font-weight:700; }
+  .chip.sel .warn { color:#7a1a10; }
+  .empty { color:var(--muted); font-size:12px; padding:6px 2px; }
+
+  /* Basic (tabbed) */
+  .tabs { display:flex; gap:0; border-bottom:1px solid var(--border); overflow-x:auto; margin-bottom:0; }
+  .tabs button { border:0; background:transparent; color:var(--muted); font-family:inherit; font-size:13px;
+    padding:10px 16px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; }
+  .tabs button.active { color:var(--text); font-weight:600; border-bottom-color:var(--lime); }
+  .tblwrap { background:var(--panel); border:1px solid var(--border); border-top:0;
+    border-radius:0 0 14px 14px; padding:4px 0; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted);
+    padding:9px 14px; border-bottom:1px solid var(--border); font-weight:600; }
+  td { padding:9px 14px; border-bottom:1px solid var(--surface); color:var(--muted2); }
+  tr:last-child td { border-bottom:0; }
+  .hi { color:var(--danger); font-weight:600; }
+
+  /* States */
+  .center { display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:340px; gap:12px; text-align:center; color:var(--muted); }
+  .spinner { width:34px; height:34px; border-radius:50%; border:3px solid var(--border);
+    border-top-color:var(--lime); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .errbox { max-width:520px; background:var(--danger-soft); border:1px solid rgba(255,107,91,0.3);
+    color:#ffcdc6; border-radius:12px; padding:16px 18px; font-size:13px; }
+  .errbox code { color:#fff; font-size:12px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="content"><div class="center"><div class="spinner"></div><div>Loading CareOS relational chart…</div></div></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var qs = new URLSearchParams(location.search);
+  var API = (qs.get("api") || "__CAREOS_API_BASE__").replace(/\/+$/, "");
+  var ORG = qs.get("orgId") || "__CAREOS_ORG_ID__";
+
+  var KIND = {
+    problem:    { label: "Problem" },
+    medication: { label: "Medication" },
+    allergy:    { label: "Allergy" },
+    encounter:  { label: "Encounter" },
+    lab:        { label: "Lab" },
+    referral:   { label: "Referral" },
+  };
+
+  var state = { chart: null, view: "relational", sel: null, tab: "problems" };
+  var content = document.getElementById("content");
+
+  // ── patient uuid resolution ───────────────────────────────────────────────
+  function extractUuid(str) {
+    if (!str) return null;
+    var m = String(str).match(/patient\/([0-9a-fA-F-]{36})/) ||
+            String(str).match(/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/);
+    return m ? m[1] : null;
+  }
+  function getPatientUuid() {
+    var u = qs.get("patientUuid") || qs.get("patientId");
+    if (u) return u;
+    try { u = extractUuid(window.parent.location.hash) || extractUuid(window.parent.location.href); if (u) return u; } catch (e) {}
+    try { u = extractUuid(document.referrer); if (u) return u; } catch (e) {}
+    return null;
+  }
+
+  // ── helpers ───────────────────────────────────────────────────────────────
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") e.className = attrs[k];
+      else if (k === "html") e.innerHTML = attrs[k];
+      else if (k === "text") e.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function esc(s) { return (s == null ? "" : String(s)); }
+  function initials(name) { return (name || "?").split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join("").toUpperCase(); }
+
+  function byId(arr) { var m = {}; (arr || []).forEach(function (x) { m[x.id] = x; }); return m; }
+  function labelFor(kind, id) {
+    var c = state.chart, o;
+    if (kind === "problem")    { o = byId(c.problems)[id];    return o ? o.name : id; }
+    if (kind === "medication") { o = byId(c.medications)[id]; return o ? (o.name + (o.dose ? " " + o.dose : "")) : id; }
+    if (kind === "allergy")    { o = byId(c.allergies)[id];   return o ? o.substance : id; }
+    if (kind === "encounter")  { o = byId(c.encounters)[id];  return o ? ((o.date || "") + (o.reason ? " · " + o.reason : "")) : id; }
+    if (kind === "lab")        { o = byId(c.labs)[id];        return o ? (o.name + " " + (o.value || "") + (o.unit || "")) : id; }
+    if (kind === "referral")   { o = byId(c.referrals)[id];   return o ? (o.specialty + (o.date ? " (" + o.date + ")" : "")) : id; }
+    return id;
+  }
+
+  // links for the currently selected item -> {keys:Set, groups:[{label,danger,items:[{kind,id}]}]}
+  function connections() {
+    var c = state.chart, sel = state.sel, keys = {}, groups = [];
+    if (!sel) return { keys: keys, groups: groups };
+    function add(label, items, danger) {
+      if (!items.length) return;
+      items.forEach(function (it) { keys[it.kind + ":" + it.id] = 1; });
+      groups.push({ label: label, danger: !!danger, items: items });
+    }
+    var k = sel.kind, id = sel.id;
+    if (k === "problem") {
+      add("Treated by", (c.medications || []).filter(function (m) { return m.treats === id; }).map(function (m) { return { kind: "medication", id: m.id }; }));
+      add("Referrals", (c.referrals || []).filter(function (r) { return r.problem_id === id; }).map(function (r) { return { kind: "referral", id: r.id }; }));
+    } else if (k === "medication") {
+      var m = byId(c.medications)[id];
+      if (m && m.treats) add("Treats", [{ kind: "problem", id: m.treats }]);
+      if (m && m.allergy_conflict) add("Allergy conflict", [{ kind: "allergy", id: m.allergy_conflict }], true);
+    } else if (k === "allergy") {
+      add("Conflicting medication", (c.medications || []).filter(function (m) { return m.allergy_conflict === id; }).map(function (m) { return { kind: "medication", id: m.id }; }), true);
+    } else if (k === "encounter") {
+      var e = byId(c.encounters)[id];
+      var labs = (e && e.lab_ids && e.lab_ids.length) ? e.lab_ids.map(function (lid) { return { kind: "lab", id: lid }; })
+                : (c.labs || []).filter(function (l) { return l.encounter_id === id; }).map(function (l) { return { kind: "lab", id: l.id }; });
+      add("Results collected", labs);
+    } else if (k === "lab") {
+      var l = byId(c.labs)[id];
+      if (l && l.encounter_id) add("From encounter", [{ kind: "encounter", id: l.encounter_id }]);
+    } else if (k === "referral") {
+      var r = byId(c.referrals)[id];
+      if (r && r.problem_id) add("For problem", [{ kind: "problem", id: r.problem_id }]);
+    }
+    return { keys: keys, groups: groups };
+  }
+
+  function select(kind, id) {
+    if (state.sel && state.sel.kind === kind && state.sel.id === id) state.sel = null;
+    else state.sel = { kind: kind, id: id };
+    render();
+  }
+
+  // ── renderers ─────────────────────────────────────────────────────────────
+  function header() {
+    var d = (state.chart && state.chart.demographics) || {};
+    var toggle = el("div", { class: "toggle" }, [
+      el("button", { class: "rel" + (state.view === "relational" ? " active" : ""), onClick: function () { state.view = "relational"; render(); } }, ["◈ Relational"]),
+      el("button", { class: "basic" + (state.view === "basic" ? " active basic" : ""), onClick: function () { state.view = "basic"; render(); } }, ["▦ Basic"]),
+    ]);
+    return el("div", { class: "topbar" }, [
+      el("div", { class: "pt" }, [
+        el("div", { class: "avatar", text: initials(d.name) }),
+        el("div", {}, [
+          el("h1", { text: d.name || "Patient" }),
+          el("div", { class: "sub", text: "MRN " + esc(d.mrn) + (d.sex ? " · " + d.sex : "") + (d.age != null ? " · " + d.age + "y" : "") }),
+        ]),
+      ]),
+      el("div", { style: "display:flex;align-items:center;gap:16px;flex-wrap:wrap" }, [
+        toggle,
+        el("div", { class: "brand" }, [el("span", { text: "Powered by" }), el("b", { text: "CareOS" })]),
+      ]),
+    ]);
+  }
+
+  function statsRow() {
+    var c = state.chart;
+    var conflicts = (c.medications || []).filter(function (m) { return m.allergy_conflict; }).length;
+    var treats = (c.medications || []).filter(function (m) { return m.treats; }).length;
+    var labLinks = (c.labs || []).filter(function (l) { return l.encounter_id; }).length;
+    var refLinks = (c.referrals || []).filter(function (r) { return r.problem_id; }).length;
+    var total = conflicts + treats + labLinks + refLinks;
+    var kids = [el("span", { class: "badge", text: "◈ " + total + " relational links" })];
+    if (conflicts) kids.push(el("span", { class: "badge warn", text: "⚠ " + conflicts + " allergy conflict" + (conflicts > 1 ? "s" : "") }));
+    kids.push(el("span", { class: "stat", text:
+      (c.problems || []).length + " problems · " + (c.medications || []).length + " meds · " +
+      (c.allergies || []).length + " allergies · " + (c.labs || []).length + " labs · " +
+      (c.encounters || []).length + " encounters" }));
+    return el("div", { class: "stats" }, kids);
+  }
+
+  function connBar() {
+    if (!state.sel) return el("div", { class: "connbar" }, [el("span", { class: "hint", text: "Select any item to reveal its linked records." })]);
+    var cn = connections();
+    var head = el("div", { class: "connsel" }, [
+      el("span", { class: "k", text: KIND[state.sel.kind].label }),
+      el("span", { class: "v", text: labelFor(state.sel.kind, state.sel.id) }),
+    ]);
+    if (!cn.groups.length) return el("div", { class: "connbar" }, [head, el("div", { class: "hint", text: "No linked records." })]);
+    var groups = el("div", { class: "conngroups" }, cn.groups.map(function (g) {
+      return el("div", { class: "conng" + (g.danger ? " danger" : "") }, [
+        el("span", { class: "lbl", text: (g.danger ? "⚠ " : "") + g.label + " →" }),
+      ].concat(g.items.map(function (it) { return el("span", { class: "pill", text: labelFor(it.kind, it.id) }); })));
+    }));
+    return el("div", { class: "connbar" }, [head, groups]);
+  }
+
+  function chip(kind, id, title, sub, danger) {
+    var cn = connections();
+    var cls = "chip";
+    var isSel = state.sel && state.sel.kind === kind && state.sel.id === id;
+    var isConn = cn.keys[kind + ":" + id];
+    if (isSel) cls += " sel"; else if (isConn) cls += " conn"; else if (state.sel) cls += " dim";
+    var tnode = el("div", { class: "t" }, [title]);
+    if (danger) tnode.appendChild(el("span", { class: "warn", text: " ⚠" }));
+    return el("button", { class: cls, onClick: function () { select(kind, id); } }, [tnode, sub ? el("div", { class: "s", text: sub }) : null]);
+  }
+
+  function lane(title, items) {
+    return el("div", { class: "lane" }, [
+      el("h3", {}, [title, el("span", { class: "ct", text: String(items.length) })]),
+      el("div", { class: "chips" }, items.length ? items : [el("div", { class: "empty", text: "None recorded" })]),
+    ]);
+  }
+
+  function relationalView() {
+    var c = state.chart;
+    var labs = (c.labs || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    var refs = (c.referrals || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    var lanes = el("div", { class: "lanes" }, [
+      lane("Problems", (c.problems || []).map(function (p) { return chip("problem", p.id, p.name, p.onset ? "since " + p.onset : p.status); })),
+      lane("Medications", (c.medications || []).map(function (m) { return chip("medication", m.id, m.name, [m.dose, m.sig].filter(Boolean).join(" · "), !!m.allergy_conflict); })),
+      lane("Allergies", (c.allergies || []).map(function (a) { return chip("allergy", a.id, a.substance, [a.reaction, a.severity].filter(Boolean).join(" · ")); })),
+      lane("Encounters", (c.encounters || []).map(function (e) { return chip("encounter", e.id, e.reason || e.type || "Encounter", [e.date, e.type].filter(Boolean).join(" · ")); })),
+      lane("Labs", labs.map(function (l) { return chip("lab", l.id, l.name + (l.value != null ? "  " + l.value + (l.unit || "") : "") + (l.flag === "H" ? " (H)" : ""), l.date, l.flag === "H"); })),
+      lane("Referrals", refs.map(function (r) { return chip("referral", r.id, r.specialty, [r.date, r.reason].filter(Boolean).join(" · ")); })),
+    ]);
+    return el("div", {}, [statsRow(), connBar(), lanes]);
+  }
+
+  function table(head, rows) {
+    return el("div", { class: "tblwrap" }, [el("table", {}, [
+      el("thead", {}, [el("tr", {}, head.map(function (h) { return el("th", { text: h }); }))]),
+      el("tbody", {}, rows.length ? rows.map(function (r) { return el("tr", {}, r.map(function (cell) {
+        return cell && cell.__hi ? el("td", { class: "hi", text: cell.v }) : el("td", { text: cell == null ? "" : cell });
+      })); }) : [el("tr", {}, [el("td", { text: "None recorded", colspan: String(head.length) })])]),
+    ])]);
+  }
+
+  function basicView() {
+    var c = state.chart;
+    var TABS = [
+      ["problems", "Problems"], ["medications", "Medications"], ["allergies", "Allergies"],
+      ["labs", "Labs"], ["encounters", "Encounters"], ["referrals", "Referrals"],
+    ];
+    var tabbar = el("div", { class: "tabs" }, TABS.map(function (t) {
+      return el("button", { class: state.tab === t[0] ? "active" : "", onClick: function () { state.tab = t[0]; render(); } }, [t[1]]);
+    }));
+    var body;
+    if (state.tab === "problems") body = table(["Problem", "Onset", "Status"], (c.problems || []).map(function (p) { return [p.name, p.onset, p.status]; }));
+    else if (state.tab === "medications") body = table(["Medication", "Dose", "Sig"], (c.medications || []).map(function (m) { return [m.name, m.dose, m.sig]; }));
+    else if (state.tab === "allergies") body = table(["Substance", "Reaction", "Severity"], (c.allergies || []).map(function (a) { return [a.substance, a.reaction, a.severity]; }));
+    else if (state.tab === "labs") body = table(["Test", "Result", "Date"], (c.labs || []).map(function (l) { return [l.name, { __hi: l.flag === "H", v: (l.value != null ? l.value : "") + (l.unit || "") + (l.flag === "H" ? " (H)" : "") }, l.date]; }));
+    else if (state.tab === "encounters") body = table(["Date", "Type", "Reason", "Provider"], (c.encounters || []).map(function (e) { return [e.date, e.type, e.reason, e.provider]; }));
+    else body = table(["Date", "Specialty", "Reason", "Provider"], (c.referrals || []).map(function (r) { return [r.date, r.specialty, r.reason, r.provider]; }));
+    return el("div", {}, [tabbar, body]);
+  }
+
+  function render() {
+    if (!state.chart) return;
+    content.innerHTML = "";
+    content.appendChild(header());
+    content.appendChild(state.view === "relational" ? relationalView() : basicView());
+  }
+
+  function showError(msg, detail) {
+    content.innerHTML = "";
+    content.appendChild(el("div", { class: "center" }, [
+      el("div", { class: "errbox" }, [
+        el("div", { style: "font-weight:600;margin-bottom:6px", text: "Could not load the CareOS relational chart" }),
+        el("div", { text: msg }),
+        detail ? el("div", { style: "margin-top:8px", html: "<code>" + esc(detail) + "</code>" }) : null,
+      ]),
+    ]));
+  }
+
+  function load() {
+    var uuid = getPatientUuid();
+    if (!uuid) { showError("No patient could be determined from the chart context.", "expected ?patientUuid=<uuid> or a /patient/<uuid>/ parent URL"); return; }
+    var url = API + "/api/relational/chart/org/" + encodeURIComponent(ORG) + "/" + encodeURIComponent(uuid);
+    fetch(url, { headers: { "Accept": "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (data) {
+        if (data && data._error) throw new Error(data._error);
+        state.chart = data; render();
+      })
+      .catch(function (e) { showError("Request to CareOS failed.", (e && e.message) + " — " + url); });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

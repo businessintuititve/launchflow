@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CareOS — Research Pitch Deck</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:   #0d0d0d;
+    --blue:  #4d6fff;
+    --lime:  #c4ff4d;
+    --teal:  #22a09b;
+    --white: #ffffff;
+    --dim:   rgba(255,255,255,0.45);
+    --rule:  rgba(255,255,255,0.10);
+    --slide-w: 1120px;
+    --slide-h: 630px;
+  }
+
+  html { background: #1a1a1a; }
+
+  body {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .slide {
+    width: var(--slide-w);
+    height: var(--slide-h);
+    margin: 24px auto;
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    background: var(--ink);
+    color: var(--white);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  @page { size: 1120px 630px; margin: 0; }
+  @media print {
+    html { background: none; }
+    .slide { width: 100vw; height: 100vh; margin: 0; border-radius: 0; }
+    .no-print { display: none !important; }
+  }
+
+  .eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 14px;
+  }
+  .eyebrow.lime { color: var(--lime); }
+  .eyebrow.blue { color: var(--blue); }
+
+  h1 { font-size: 72px; font-weight: 700; line-height: .95; letter-spacing: -.025em; }
+  h2 { font-size: 44px; font-weight: 700; line-height: 1;   letter-spacing: -.02em; }
+  h3 { font-size: 22px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
+
+  .body-sm { font-size: 13px; line-height: 1.65; color: var(--dim); }
+  .body-md { font-size: 15px; line-height: 1.6;  color: var(--dim); }
+
+  .nav-strip {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 48px 0;
+    font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--teal); flex-shrink: 0;
+  }
+
+  .slide-num {
+    position: absolute; bottom: 24px; right: 48px;
+    font-size: 10px; font-weight: 700; letter-spacing: .14em;
+    color: rgba(255,255,255,.2);
+  }
+
+  .accent-line {
+    display: inline-block; width: 80px; height: 2px;
+    background: var(--teal); margin-bottom: 6px;
+  }
+
+  .rule { width: 100%; height: 1px; background: var(--rule); flex-shrink: 0; }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); display: inline-block; }
+  .dot.lime { background: var(--lime); }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(34,160,155,.1); border: 1px solid rgba(34,160,155,.25);
+    border-radius: 100px; padding: 5px 12px;
+    font-size: 11px; font-weight: 600; color: var(--teal);
+  }
+
+  /* ── SLIDE 1 — Cover ───────────────────────── */
+  #s1 { background: #080f0f; }
+  #s1 .wordmark {
+    position: absolute; bottom: 112px; left: 48px;
+  }
+  #s1 .wordmark h1 {
+    font-size: 96px; color: var(--teal); line-height: .9;
+  }
+  #s1 .tagline {
+    position: absolute; bottom: 56px; left: 48px;
+    font-size: 13px; color: rgba(255,255,255,.35);
+    letter-spacing: .06em; text-transform: uppercase; font-weight: 500;
+  }
+  #s1 .byline {
+    position: absolute; bottom: 36px; right: 48px; text-align: right;
+  }
+  #s1 .byline .by-script {
+    font-family: 'Georgia', serif; font-style: italic;
+    font-size: 16px; color: rgba(255,255,255,.4); margin-bottom: 4px;
+  }
+  #s1 .byline .lf-name {
+    font-family: 'Georgia', serif; font-style: italic;
+    font-size: 26px; color: var(--lime); font-weight: 400;
+    border-bottom: 2px solid var(--lime); padding-bottom: 2px;
+  }
+  #s1 .hypothesis-box {
+    position: absolute; top: 80px; right: 48px;
+    max-width: 480px;
+    background: rgba(34,160,155,.07);
+    border: 1px solid rgba(34,160,155,.2);
+    border-radius: 18px; padding: 28px 30px;
+  }
+  #s1 .hypothesis-box .h-label {
+    font-size: 9px; font-weight: 700; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 12px;
+  }
+  #s1 .hypothesis-box p {
+    font-size: 13px; line-height: 1.7; color: rgba(255,255,255,.7);
+  }
+  #s1 .tags {
+    position: absolute; top: 36px; left: 48px;
+    display: flex; gap: 8px;
+  }
+  #s1 .tag-chip {
+    font-size: 9px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.05); border: 1px solid var(--rule);
+    border-radius: 100px; padding: 4px 10px; color: var(--dim);
+  }
+
+  /* ── SLIDE 2 — The Problem ─────────────────── */
+  #s2 { background: #0d0d0d; }
+  #s2 .content {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; padding: 40px 48px 48px;
+  }
+  #s2 .left { padding-right: 48px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; }
+  #s2 .right { padding-left: 48px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+
+  .stat-card {
+    background: rgba(255,255,255,.04); border: 1px solid var(--rule);
+    border-radius: 14px; padding: 16px 20px;
+  }
+  .stat-card .stat-n {
+    font-size: 34px; font-weight: 700;
+    letter-spacing: -.02em; line-height: 1; margin-bottom: 4px;
+  }
+  .stat-card .stat-label { font-size: 12px; color: var(--dim); }
+
+  /* ── SLIDE 3 — Research Framing ───────────── */
+  #s3 { background: #0b0b10; }
+  #s3 .content {
+    flex: 1; display: grid; grid-template-columns: 1.1fr 1fr;
+    gap: 0; padding: 40px 48px 48px;
+  }
+  #s3 .left { padding-right: 48px; display: flex; flex-direction: column; justify-content: center; }
+  #s3 .right { padding-left: 48px; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+
+  .layer-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,.03); border: 1px solid var(--rule);
+    border-radius: 12px;
+  }
+  .layer-num {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    background: rgba(34,160,155,.15); color: var(--teal);
+    border: 1px solid rgba(34,160,155,.25);
+  }
+  .layer-text { font-size: 12px; font-weight: 600; }
+
+  /* ── SLIDE 4 — Conceptual Model ───────────── */
+  #s4 { background: #0d0d0d; }
+  #s4 .content {
+    flex: 1; padding: 32px 48px 44px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .model-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; flex: 1; }
+  .model-card {
+    border-radius: 16px; border: 1px solid var(--rule);
+    background: rgba(255,255,255,.03);
+    padding: 20px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .model-card.highlight {
+    border-color: rgba(34,160,155,.3);
+    background: rgba(34,160,155,.06);
+  }
+  .model-card .mc-num {
+    font-size: 28px; font-weight: 700;
+    color: var(--teal); letter-spacing: -.02em; line-height: 1;
+  }
+  .model-card .mc-title { font-size: 13px; font-weight: 700; line-height: 1.2; }
+  .model-card .mc-desc { font-size: 11px; color: var(--dim); line-height: 1.5; margin-top: 2px; }
+  .model-footer {
+    font-size: 12px; color: var(--dim); text-align: center;
+    padding: 10px; background: rgba(255,255,255,.02);
+    border: 1px solid var(--rule); border-radius: 10px;
+    font-style: italic;
+  }
+
+  /* ── SLIDE 5 — Research Aims ──────────────── */
+  #s5 { background: #0b0b0b; }
+  #s5 .content {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; padding: 36px 48px 44px;
+  }
+  #s5 .left { padding-right: 40px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; }
+  #s5 .right { padding-left: 40px; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+
+  .aim-card {
+    border-radius: 14px; padding: 18px 20px;
+    border: 1px solid var(--rule); background: rgba(255,255,255,.03);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .aim-card .aim-tag {
+    font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--teal);
+  }
+  .aim-card .aim-title { font-size: 14px; font-weight: 700; }
+  .aim-card .aim-body { font-size: 12px; color: var(--dim); line-height: 1.55; }
+
+  /* ── SLIDE 6 — Layer 1: Infrastructure ────── */
+  #s6 { background: #0b0b0b; }
+  #s6 .content {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; padding: 36px 48px 44px;
+  }
+  #s6 .left { padding-right: 40px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  #s6 .right { padding-left: 40px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+
+  .arch-flow {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .arch-chip {
+    background: rgba(255,255,255,.06); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 7px 13px;
+    font-size: 11px; font-weight: 600;
+  }
+  .arch-chip.teal { border-color: rgba(34,160,155,.3); color: var(--teal); background: rgba(34,160,155,.07); }
+  .arch-arrow { color: var(--dim); font-size: 13px; }
+
+  .note-box {
+    background: rgba(255,255,255,.03); border: 1px solid var(--rule);
+    border-radius: 12px; padding: 14px 18px;
+    font-size: 12px; color: var(--dim); line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* ── SLIDE 7 — Layer 2: Relational Interface */
+  #s7 { background: #0d0d0d; }
+  #s7 .content {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; padding: 36px 48px 44px;
+  }
+  #s7 .left { padding-right: 40px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  #s7 .right { padding-left: 40px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+
+  .compare-col {
+    border-radius: 14px; padding: 18px 20px;
+    border: 1px solid var(--rule); background: rgba(255,255,255,.03);
+    flex: 1;
+  }
+  .compare-col.rel { border-color: rgba(34,160,155,.25); background: rgba(34,160,155,.04); }
+  .compare-col .cc-tag {
+    font-size: 9px; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--dim); margin-bottom: 10px;
+  }
+  .compare-col.rel .cc-tag { color: var(--teal); }
+  .compare-col ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .compare-col ul li {
+    font-size: 12px; color: var(--dim);
+    padding-left: 14px; position: relative; line-height: 1.4;
+  }
+  .compare-col ul li::before { content: '–'; position: absolute; left: 0; color: rgba(255,255,255,.2); }
+  .compare-col.rel ul li::before { content: '✓'; color: var(--teal); font-weight: 700; }
+
+  .rq-banner {
+    background: rgba(34,160,155,.08); border: 1px solid rgba(34,160,155,.2);
+    border-radius: 10px; padding: 11px 16px;
+    font-size: 11px; color: rgba(255,255,255,.7); line-height: 1.55;
+  }
+  .rq-banner .rq-label {
+    font-size: 9px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 4px;
+  }
+
+  /* ── SLIDE 8 — Layer 3: Workflow Agents ───── */
+  #s8 { background: #0b0b0b; }
+  #s8 .content {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; padding: 36px 48px 44px;
+  }
+  #s8 .left { padding-right: 40px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  #s8 .right { padding-left: 40px; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+
+  .agent-card {
+    border-radius: 12px; padding: 14px 18px;
+    border: 1px solid var(--rule); background: rgba(255,255,255,.03);
+  }
+  .agent-card .a-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .agent-card .a-desc { font-size: 11px; color: var(--dim); line-height: 1.5; }
+  .agent-card .a-save { font-size: 10px; font-weight: 700; color: var(--teal); margin-top: 6px; letter-spacing: .05em; text-transform: uppercase; }
+
+  /* ── SLIDE 9 — Patient Fishbowl™ ──────────── */
+  #s9 { background: #080f0f; }
+  #s9 .content {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; padding: 36px 48px 44px;
+  }
+  #s9 .left { padding-right: 40px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  #s9 .right { padding-left: 40px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+
+  .fishbowl-stage {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-radius: 10px;
+    border: 1px solid var(--rule); background: rgba(255,255,255,.03);
+    font-size: 12px;
+  }
+  .fishbowl-stage .stage-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .fishbowl-stage .stage-label { font-weight: 600; flex: 1; }
+  .fishbowl-stage .stage-time { font-size: 10px; color: var(--dim); }
+
+  /* ── SLIDE 10 — Study Design ──────────────── */
+  #s10 { background: #0d0d0d; }
+  #s10 .content {
+    flex: 1; padding: 32px 48px 44px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .design-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .design-card {
+    border-radius: 14px; border: 1px solid var(--rule);
+    background: rgba(255,255,255,.03); padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .design-card .dc-label {
+    font-size: 9px; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--teal);
+  }
+  .design-card .dc-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .design-card .dc-body { font-size: 11px; color: var(--dim); line-height: 1.5; }
+
+  .integration-banner {
+    background: rgba(34,160,155,.07); border: 1px solid rgba(34,160,155,.2);
+    border-radius: 12px; padding: 14px 20px;
+    font-size: 12px; color: rgba(255,255,255,.65); line-height: 1.6;
+  }
+  .integration-banner strong { color: var(--teal); font-weight: 700; }
+
+  /* ── SLIDE 11 — Evaluation Matrix ─────────── */
+  #s11 { background: #0b0b0b; }
+  #s11 .content {
+    flex: 1; padding: 28px 48px 40px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .matrix-table { width: 100%; border-collapse: collapse; }
+  .matrix-table th {
+    font-size: 9px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--dim);
+    padding: 8px 14px; border-bottom: 1px solid var(--rule);
+    text-align: left;
+  }
+  .matrix-table td {
+    font-size: 12px; padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    vertical-align: middle;
+  }
+  .matrix-table tr:last-child td { border-bottom: none; }
+  .matrix-table .compare-a { color: var(--dim); }
+  .matrix-table .compare-b { color: var(--teal); font-weight: 600; }
+  .matrix-table .measure { color: rgba(255,255,255,.8); }
+
+  /* ── SLIDE 12 — Closing / Next Steps ──────── */
+  #s12 { background: #080f0f; }
+  #s12 .content {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; padding: 36px 48px 44px;
+  }
+  #s12 .left { padding-right: 40px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  #s12 .right { padding-left: 40px; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+
+  .step-item {
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    background: rgba(34,160,155,.12); color: var(--teal);
+    border: 1px solid rgba(34,160,155,.2);
+  }
+  .step-text { font-size: 13px; color: rgba(255,255,255,.75); line-height: 1.5; padding-top: 4px; }
+
+  .wordmark-footer {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 4px;
+  }
+  .wordmark-footer .wf-care { font-size: 28px; font-weight: 700; color: var(--teal); letter-spacing: -.01em; }
+  .wordmark-footer .wf-sep { width: 1px; height: 28px; background: var(--rule); }
+  .wordmark-footer .wf-lf { font-family: 'Georgia', serif; font-style: italic; font-size: 18px; color: var(--lime); border-bottom: 1.5px solid var(--lime); padding-bottom: 2px; }
+
+  /* ── Print / nav button ────────────────────── */
+  .print-btn {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: var(--teal); color: #fff; border: none;
+    padding: 12px 22px; border-radius: 100px;
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.4);
+  }
+  .back-btn {
+    position: fixed; bottom: 24px; left: 24px; z-index: 999;
+    background: rgba(255,255,255,.08); color: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.15);
+    padding: 12px 22px; border-radius: 100px;
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.4);
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn no-print" onclick="window.print()">⬇ Save as PDF</button>
+<a class="back-btn no-print" href="careos-pitch-deck.html">← All Decks</a>
+
+<!-- ══ SLIDE 1 — Cover ══════════════════════════════════════════ -->
+<div class="slide" id="s1">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>RESEARCH PITCH</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+
+  <div class="tags">
+    <span class="tag-chip">Clinical Informatics</span>
+    <span class="tag-chip">HCI</span>
+    <span class="tag-chip">FHIR</span>
+    <span class="tag-chip">Patient-Mediated Exchange</span>
+  </div>
+
+  <div class="wordmark">
+    <h1>CARE<br>OS</h1>
+  </div>
+
+  <div class="tagline">Evaluating a patient-mediated clinical operating system.</div>
+
+  <div class="byline">
+    <div class="by-script">by</div>
+    <div class="lf-name">LaunchFlow</div>
+  </div>
+
+  <div class="hypothesis-box">
+    <div class="h-label">Hypothesis</div>
+    <p>A patient-mediated clinical OS built on interoperable standards and relational workflows reduces cognitive workload, administrative burden, and information fragmentation while improving transparency.</p>
+  </div>
+
+  <div class="slide-num">01 / 12</div>
+</div>
+
+<!-- ══ SLIDE 2 — The Problem ════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>THE PROBLEM</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow">The 7:45 AM Problem</div>
+      <h2>Maria re-enters<br>data that already<br>exists.</h2>
+      <p class="body-md" style="margin-top:18px;">
+        At 7:45 AM, a coordinator starts with new intakes from disconnected EHRs. Demographics, insurance, meds, allergies, and diagnoses are typed again by hand.
+      </p>
+      <p class="body-sm" style="margin-top:12px;">
+        The issue is not only staffing. It is fragmented information and opaque workflow state.
+      </p>
+    </div>
+    <div class="right">
+      <div class="stat-card">
+        <div class="stat-n" style="color:var(--teal)">30,000+</div>
+        <div class="stat-label">discrete admin actions per 4,000-visit clinic / year</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-n" style="color:var(--lime)">5,280 hrs</div>
+        <div class="stat-label">annual staff capacity shortfall</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-n" style="color:#4d6fff">2×</div>
+        <div class="stat-label">admin time versus direct patient time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-n" style="color:rgba(255,255,255,.6)">50%+</div>
+        <div class="stat-label">clinician burnout context — documentation overhead</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">02 / 12</div>
+</div>
+
+<!-- ══ SLIDE 3 — Research Framing ══════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>RESEARCH FRAMING</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow lime">CareOS is not just a FHIR app.</div>
+      <h2>One system.<br>Five researchable<br>layers.</h2>
+      <p class="body-md" style="margin-top:18px;">
+        FHIR, SMART, HL7, workflow agents, QR intake, relational views, and Patient Fishbowl™ are not separate ideas. They are layers of one clinical operating system that can be evaluated.
+      </p>
+      <div class="pill-row">
+        <span class="pill"><span class="dot"></span>Universal Record</span>
+        <span class="pill"><span class="dot"></span>Relational Workflows</span>
+        <span class="pill"><span class="dot"></span>Workflow Intelligence</span>
+        <span class="pill"><span class="dot"></span>Patient Visibility</span>
+        <span class="pill"><span class="dot lime"></span>Evaluation Platform</span>
+      </div>
+    </div>
+    <div class="right">
+      <div class="layer-item"><div class="layer-num">1</div><div class="layer-text">Universal Clinical Record</div></div>
+      <div class="layer-item"><div class="layer-num">2</div><div class="layer-text">Relational Interface</div></div>
+      <div class="layer-item"><div class="layer-num">3</div><div class="layer-text">Workflow Intelligence</div></div>
+      <div class="layer-item"><div class="layer-num">4</div><div class="layer-text">Patient Fishbowl™</div></div>
+      <div class="layer-item" style="border-color:rgba(196,255,77,.2);background:rgba(196,255,77,.04);">
+        <div class="layer-num" style="background:rgba(196,255,77,.1);color:var(--lime);border-color:rgba(196,255,77,.25);">5</div>
+        <div class="layer-text" style="color:var(--lime);">Research &amp; Evaluation Platform</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">03 / 12</div>
+</div>
+
+<!-- ══ SLIDE 4 — Conceptual Model ══════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>CONCEPTUAL MODEL</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="eyebrow">One clinical OS. Five researchable layers.</div>
+    <div class="model-grid">
+      <div class="model-card">
+        <div class="mc-num">01</div>
+        <div class="mc-title">Universal Clinical Record</div>
+        <div class="mc-desc">FHIR + SMART + HL7 become one canonical patient record.</div>
+      </div>
+      <div class="model-card">
+        <div class="mc-num">02</div>
+        <div class="mc-title">Relational Interface</div>
+        <div class="mc-desc">Clinicians navigate relationships, not disconnected tabs.</div>
+      </div>
+      <div class="model-card">
+        <div class="mc-num">03</div>
+        <div class="mc-title">Workflow Agents</div>
+        <div class="mc-desc">Deterministic rules remove repetitive coordination work.</div>
+      </div>
+      <div class="model-card">
+        <div class="mc-num">04</div>
+        <div class="mc-title">Patient Fishbowl™</div>
+        <div class="mc-desc">Patients see workflow state in near real time.</div>
+      </div>
+      <div class="model-card highlight">
+        <div class="mc-num" style="color:var(--lime)">05</div>
+        <div class="mc-title">Research Platform</div>
+        <div class="mc-desc">Each layer can be evaluated independently or together.</div>
+      </div>
+    </div>
+    <div class="model-footer">The software is the instrument. The research evaluates the interaction model.</div>
+  </div>
+  <div class="slide-num">04 / 12</div>
+</div>
+
+<!-- ══ SLIDE 5 — Research Aims ═════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>RESEARCH AIMS</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow lime">Evaluate CareOS.</div>
+      <h2>Three aims.<br>One platform.</h2>
+      <p class="body-md" style="margin-top:18px;">
+        The project is not "building CareOS." The scholarly contribution is evaluating whether this interaction model improves clinical work.
+      </p>
+      <p class="body-sm" style="margin-top:12px;">
+        Each aim targets a distinct layer and can be studied independently or in an integrated convergent mixed-methods design.
+      </p>
+    </div>
+    <div class="right">
+      <div class="aim-card">
+        <div class="aim-tag">Aim 1 · Clinician Cognition</div>
+        <div class="aim-title">Does a relational clinical interface reduce cognitive workload?</div>
+        <div class="aim-body">Compared with traditional EHR navigation: NASA-TLX, task time, clicks, and errors.</div>
+      </div>
+      <div class="aim-card">
+        <div class="aim-tag">Aim 2 · Workflow Efficiency</div>
+        <div class="aim-title">Does deterministic automation reduce administrative burden?</div>
+        <div class="aim-body">Coordination latency, loop closure time, admin minutes saved per encounter.</div>
+      </div>
+      <div class="aim-card">
+        <div class="aim-tag">Aim 3 · Patient Transparency</div>
+        <div class="aim-title">Does Patient Fishbowl™ improve trust and perceived care visibility?</div>
+        <div class="aim-body">Patient understanding, trust, perceived control — compared with standard portal.</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">05 / 12</div>
+</div>
+
+<!-- ══ SLIDE 6 — Layer 1: Infrastructure ═══════════════════════ -->
+<div class="slide" id="s6">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>LAYER 1 · INFRASTRUCTURE</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow">Universal Clinical Record</div>
+      <h3 style="font-size:28px;margin-bottom:16px;">The foundation that makes<br>the study possible.</h3>
+      <p class="body-md">
+        This layer is not the main research novelty. It is the foundation: the same underlying patient data can be presented through different interaction models — enabling valid comparisons.
+      </p>
+      <div class="note-box" style="margin-top:20px;">
+        The same canonical FHIR record powers both the traditional tabbed view and the relational interface — ensuring the only variable is the interaction model, not the data.
+      </div>
+    </div>
+    <div class="right">
+      <div class="eyebrow">Data Flow</div>
+      <div class="arch-flow">
+        <span class="arch-chip teal">FHIR R4</span>
+        <span class="arch-arrow">→</span>
+        <span class="arch-chip teal">SMART</span>
+        <span class="arch-arrow">→</span>
+        <span class="arch-chip teal">HL7 v2</span>
+        <span class="arch-arrow">→</span>
+        <span class="arch-chip teal">QR Intake</span>
+      </div>
+      <div class="arch-flow" style="margin-top:10px;">
+        <span class="arch-arrow" style="font-size:20px;">↓</span>
+      </div>
+      <div class="arch-chip" style="display:inline-flex;padding:12px 20px;font-size:13px;font-weight:700;color:var(--white);background:rgba(255,255,255,.06);border-radius:12px;margin-top:6px;">
+        Canonical FHIR Record
+      </div>
+      <div class="arch-flow" style="margin-top:10px;">
+        <span class="arch-arrow" style="font-size:20px;">↓</span>
+      </div>
+      <div class="arch-flow">
+        <span class="arch-chip" style="flex:1;text-align:center;">Traditional View</span>
+        <span class="arch-chip teal" style="flex:1;text-align:center;">Relational View</span>
+      </div>
+      <div class="arch-chip" style="margin-top:10px;padding:10px 16px;font-size:12px;text-align:center;background:rgba(196,255,77,.06);border-color:rgba(196,255,77,.2);color:var(--lime);">
+        Evaluation Layer
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">06 / 12</div>
+</div>
+
+<!-- ══ SLIDE 7 — Layer 2: Relational Interface ═════════════════ -->
+<div class="slide" id="s7">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>LAYER 2 · PRIMARY NOVELTY</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow lime">From tabs to relationships.</div>
+      <h3 style="font-size:26px;margin-bottom:14px;">CareOS tests whether organizing the record as a network of clinical relationships reduces navigation burden.</div>
+      <div class="rq-banner">
+        <div class="rq-label">Research Question 1</div>
+        Does a relational interface reduce NASA-TLX workload, clicks, time, and errors versus a conventional tabbed EHR?
+      </div>
+      <p class="body-sm" style="margin-top:14px;">Implemented live at launchflow.tech/relational — same synthetic patient, different interaction model. Study EHR prototypes remain matched for internal validity.</p>
+    </div>
+    <div class="right">
+      <div class="compare-col">
+        <div class="cc-tag">Conventional EHR</div>
+        <ul>
+          <li>Meds tab</li>
+          <li>Allergies tab</li>
+          <li>Labs tab</li>
+          <li>Problem list</li>
+          <li>Orders — separate screen</li>
+        </ul>
+      </div>
+      <div class="compare-col rel">
+        <div class="cc-tag">Relational View</div>
+        <ul>
+          <li>Medication → Allergy link</li>
+          <li>Lab → Diagnosis link</li>
+          <li>Order → ServiceRequest</li>
+          <li>Cross-domain conflict detection</li>
+          <li>All 22 FHIR types traversable</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">07 / 12</div>
+</div>
+
+<!-- ══ SLIDE 8 — Layer 3: Workflow Agents ══════════════════════ -->
+<div class="slide" id="s8">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>LAYER 3 · WORKFLOW INTELLIGENCE</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow">Deterministic agents, not AI magic.</div>
+      <h3 style="font-size:22px;margin-bottom:14px;">CareOS measures how much repetitive coordination work can be removed with auditable, rules-based automation — before generative AI is necessary.</h3>
+      <div class="rq-banner">
+        <div class="rq-label">Research Question 2</div>
+        Does deterministic automation reduce administrative burden, loop closure time, and coordination errors?
+      </div>
+      <p class="body-sm" style="margin-top:12px;">All agents are deterministic rule engines. No LLM touches the clinical record. Auditable, reproducible, measurable.</p>
+    </div>
+    <div class="right">
+      <div class="agent-card">
+        <div class="a-title">🗂 IntakeAgent</div>
+        <div class="a-desc">Flags missing insurance, demographics, conflicts before arrival.</div>
+        <div class="a-save">↑ 8–12 min saved / encounter</div>
+      </div>
+      <div class="agent-card">
+        <div class="a-title">🔬 LabLoopAgent</div>
+        <div class="a-desc">Links results to orders, surfaces abnormal or unclosed loops.</div>
+        <div class="a-save">↑ Loop closure: days → hours</div>
+      </div>
+      <div class="agent-card">
+        <div class="a-title">💊 RxLoopAgent</div>
+        <div class="a-desc">Tracks order → dispense reconciliation, surfaces unconfirmed Rx.</div>
+        <div class="a-save">↑ Same-day closure</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">08 / 12</div>
+</div>
+
+<!-- ══ SLIDE 9 — Patient Fishbowl™ ════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>PATIENT FISHBOWL™</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow lime">Patients see workflow state.</div>
+      <h3 style="font-size:26px;margin-bottom:16px;">This is not another passive portal. It is operational transparency.</h3>
+      <p class="body-md">
+        Patients can observe status, progression, and coordination in near real time — without altering the clinical record.
+      </p>
+      <div class="rq-banner" style="margin-top:18px;">
+        <div class="rq-label">Research Question 3</div>
+        Does workflow transparency improve patient understanding, trust, and perceived control?
+      </div>
+      <p class="body-sm" style="margin-top:12px;">Read-only · Zero PHI to unauthenticated viewers · Live WebSocket updates</p>
+    </div>
+    <div class="right">
+      <div class="eyebrow" style="margin-bottom:10px;">Live Status Timeline</div>
+      <div class="fishbowl-stage">
+        <div class="stage-dot" style="background:#22a06b;"></div>
+        <div class="stage-label">Referral received</div>
+        <div class="stage-time">7:45 AM</div>
+      </div>
+      <div class="fishbowl-stage">
+        <div class="stage-dot" style="background:#22a06b;"></div>
+        <div class="stage-label">Waiting review</div>
+        <div class="stage-time">7:52 AM</div>
+      </div>
+      <div class="fishbowl-stage">
+        <div class="stage-dot" style="background:#22a06b;"></div>
+        <div class="stage-label">Clinician assigned</div>
+        <div class="stage-time">8:05 AM</div>
+      </div>
+      <div class="fishbowl-stage">
+        <div class="stage-dot" style="background:#ffd23f;"></div>
+        <div class="stage-label">Appointment scheduled</div>
+        <div class="stage-time">8:22 AM</div>
+      </div>
+      <div class="fishbowl-stage" style="opacity:.4;">
+        <div class="stage-dot" style="background:#555;"></div>
+        <div class="stage-label">Summary &amp; discharge</div>
+        <div class="stage-time">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">09 / 12</div>
+</div>
+
+<!-- ══ SLIDE 10 — Study Design ══════════════════════════════════ -->
+<div class="slide" id="s10">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>STUDY DESIGN</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="eyebrow lime">Convergent mixed-methods evaluation.</div>
+    <div class="design-grid">
+      <div class="design-card">
+        <div class="dc-label">Participants</div>
+        <div class="dc-title">Clinicians, trainees, coordinators &amp; patients</div>
+        <div class="dc-body">Using simulated or consented scenarios in a controlled evaluation environment.</div>
+      </div>
+      <div class="design-card">
+        <div class="dc-label">Tasks</div>
+        <div class="dc-title">Five cross-domain clinical tasks</div>
+        <div class="dc-body">Intake review, medication/allergy conflict detection, lab loop closure, patient status interpretation.</div>
+      </div>
+      <div class="design-card">
+        <div class="dc-label">Quantitative Measures</div>
+        <div class="dc-title">NASA-TLX · SUS · Task metrics</div>
+        <div class="dc-body">Task time, click count, error rate, loop closure time, workload subscales.</div>
+      </div>
+      <div class="design-card">
+        <div class="dc-label">Qualitative Measures</div>
+        <div class="dc-title">Think-aloud + interviews</div>
+        <div class="dc-body">Explains <em>why</em> the quantitative differences occurred. Thematic analysis, member-checking.</div>
+      </div>
+    </div>
+    <div class="integration-banner">
+      <strong>Integration approach:</strong> Quantitative performance + subjective workload + qualitative explanations → joint display + meta-inferences. Active study running at launchflow.tech · June 2026.
+    </div>
+  </div>
+  <div class="slide-num">10 / 12</div>
+</div>
+
+<!-- ══ SLIDE 11 — Evaluation Matrix ════════════════════════════ -->
+<div class="slide" id="s11">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>EVALUATION MATRIX</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="eyebrow">Because CareOS is modular, everything becomes measurable.</div>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>Compare A</th>
+          <th>Compare B</th>
+          <th>Primary Outcomes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="compare-a">Traditional tabs</td>
+          <td class="compare-b">Relational view</td>
+          <td class="measure">Cognitive workload, errors, clicks, time</td>
+        </tr>
+        <tr>
+          <td class="compare-a">Standard portal</td>
+          <td class="compare-b">Patient Fishbowl™</td>
+          <td class="measure">Trust, understanding, calls avoided</td>
+        </tr>
+        <tr>
+          <td class="compare-a">Manual intake</td>
+          <td class="compare-b">Workflow agents</td>
+          <td class="measure">Admin minutes saved, completeness, defects</td>
+        </tr>
+        <tr>
+          <td class="compare-a">No CDS</td>
+          <td class="compare-b">CDS Hooks cards</td>
+          <td class="measure">Decision support timing, advisory usefulness</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note-box" style="margin-top:10px;">
+      Research contribution: a reusable platform for comparing next-generation clinical interaction models. Each layer independently evaluable — or in a convergent integrated design.
+    </div>
+  </div>
+  <div class="slide-num">11 / 12</div>
+</div>
+
+<!-- ══ SLIDE 12 — Closing Frame ═════════════════════════════════ -->
+<div class="slide" id="s12">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>CLOSING FRAME</span>
+    <span>LAUNCHFLOW.TECH</span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="wordmark-footer">
+        <span class="wf-care">CAREOS</span>
+        <span class="wf-sep"></span>
+        <span class="wf-lf">LaunchFlow</span>
+      </div>
+      <h2 style="font-size:36px;line-height:1.15;">CareOS is the platform.<br><span style="color:var(--teal);">The research evaluates whether it works.</span></h2>
+      <p class="body-md" style="margin-top:16px;">
+        The scholarly contribution is evaluating whether a relational, patient-mediated clinical operating system can improve cognitive workload, workflow efficiency, and patient transparency — compared with conventional EHR interaction models.
+      </p>
+      <p class="body-sm" style="margin-top:8px;">Every patient deserves one complete, portable health record.</p>
+    </div>
+    <div class="right">
+      <div class="eyebrow" style="margin-bottom:6px;">Next Steps</div>
+      <div class="step-item">
+        <div class="step-num">01</div>
+        <div class="step-text">Finalize research questions and IRB protocol</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">02</div>
+        <div class="step-text">Define simulated tasks + comparator conditions</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">03</div>
+        <div class="step-text">Prepare instruments: NASA-TLX, SUS, trust scales</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">04</div>
+        <div class="step-text">Pilot with clinicians and trainees</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">05</div>
+        <div class="step-text">Integrate quantitative + qualitative findings</div>
+      </div>
+      <div style="font-size:11px;color:rgba(255,255,255,.2);margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);">Business Intuitive Inc. (DBA LaunchFlow) · Washington State · June 2026</div>
+    </div>
+  </div>
+  <div class="slide-num">12 / 12</div>
+</div>
+
+</body>
+</html>

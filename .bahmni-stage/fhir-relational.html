@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareOS Relational View - FHIR</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #0d0f0a; color: #f3f5ee; font-family: 'Space Grotesk', system-ui, sans-serif; }
+    .wrap { padding: 20px; max-width: 1400px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #2a2f22; }
+    .header h1 { margin: 0; font-size: 24px; }
+    .patient-info { display: flex; gap: 20px; align-items: center; }
+    .avatar { width: 50px; height: 50px; border-radius: 12px; background: #c4ff4d; color: #111; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .pt-details h2 { margin: 0; font-size: 18px; }
+    .pt-details p { margin: 4px 0; font-size: 13px; color: #9aa08c; }
+    .loading { text-align: center; padding: 40px; color: #9aa08c; }
+    .error { background: #3a1512; border: 1px solid #ff6b5b; border-radius: 8px; padding: 20px; color: #ffb3aa; margin: 20px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 16px; margin-top: 20px; }
+    .card { background: #14170f; border: 1px solid #2a2f22; border-radius: 12px; padding: 16px; }
+    .card h3 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.09em; color: #9aa08c; }
+    .card-content { display: flex; flex-direction: column; gap: 8px; }
+    .item { padding: 10px; background: #1b1f16; border-radius: 8px; border-left: 3px solid #c4ff4d; font-size: 13px; }
+    .item-title { font-weight: 600; color: #f3f5ee; }
+    .item-detail { font-size: 12px; color: #9aa08c; margin-top: 4px; }
+    .empty { color: #9aa08c; font-size: 13px; font-style: italic; }
+    .toggle { display: inline-flex; gap: 8px; margin-bottom: 20px; }
+    .toggle button { padding: 8px 16px; border: 1px solid #2a2f22; background: transparent; color: #9aa08c; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+    .toggle button.active { background: #c4ff4d; color: #111; border-color: #c4ff4d; }
+    .table-wrap { overflow-x: auto; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #14170f; padding: 12px; text-align: left; border-bottom: 1px solid #2a2f22; font-weight: 600; color: #9aa08c; }
+    td { padding: 12px; border-bottom: 1px solid #2a2f22; }
+    tr:hover { background: #1b1f16; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>CareOS Relational View</h1>
+      <div class="toggle">
+        <button class="view-btn active" data-view="relational">Relational</button>
+        <button class="view-btn" data-view="table">Table</button>
+      </div>
+    </div>
+
+    <div id="patient-header" class="patient-info" style="display:none;">
+      <div class="avatar" id="avatar"></div>
+      <div class="pt-details">
+        <h2 id="patient-name"></h2>
+        <p id="patient-id"></p>
+        <p id="patient-dob"></p>
+      </div>
+    </div>
+
+    <div id="loading" class="loading">Loading patient data from OpenMRS FHIR...</div>
+    <div id="error" class="error" style="display:none;"></div>
+    
+    <div id="relational-view" style="display:none;">
+      <div class="grid">
+        <div class="card">
+          <h3>Conditions (Problems)</h3>
+          <div class="card-content" id="conditions-list"></div>
+        </div>
+        <div class="card">
+          <h3>Medications</h3>
+          <div class="card-content" id="medications-list"></div>
+        </div>
+        <div class="card">
+          <h3>Allergies</h3>
+          <div class="card-content" id="allergies-list"></div>
+        </div>
+        <div class="card">
+          <h3>Observations (Labs)</h3>
+          <div class="card-content" id="observations-list"></div>
+        </div>
+        <div class="card">
+          <h3>Encounters</h3>
+          <div class="card-content" id="encounters-list"></div>
+        </div>
+        <div class="card">
+          <h3>Immunizations</h3>
+          <div class="card-content" id="immunizations-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="table-view" style="display:none;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Code</th>
+              <th>Display</th>
+              <th>Date</th>
+              <th>Value/Status</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const REST_BASE = 'https://localhost:8443/openmrs/ws/rest/v1';
+    let patientData = null;
+
+    // Get patient UUID from parent window URL (Bahmni hash)
+    function getPatientUuid() {
+      try {
+        // Try to get from parent window (when embedded in iframe)
+        if (window.parent && window.parent.location) {
+          const hash = window.parent.location.hash;
+          const match = hash.match(/\/patient\/([a-f0-9\-]+)/);
+          if (match) return match[1];
+        }
+      } catch (e) {}
+      
+      // Fallback: try query params
+      const params = new URLSearchParams(window.location.search);
+      return params.get('patientUuid');
+    }
+
+    // Fetch from OpenMRS REST API
+    async function fetchREST(endpoint) {
+      try {
+        const response = await fetch(`${REST_BASE}${endpoint}`, {
+          headers: { 'Accept': 'application/json' },
+          credentials: 'include'
+        });
+        if (!response.ok) {
+          console.warn(`REST API ${endpoint} returned ${response.status}`);
+          return null;
+        }
+        return await response.json();
+      } catch (e) {
+        console.error('REST fetch error:', e);
+        return null;
+      }
+    }
+
+    // Load patient and related resources
+    async function loadPatientData() {
+      const uuid = getPatientUuid();
+      if (!uuid) {
+        showError('No patient UUID provided');
+        return;
+      }
+
+      try {
+        // Fetch Patient resource
+        const patientRes = await fetchREST(`/patient/${uuid}?v=full`);
+        if (!patientRes) throw new Error('Could not load patient');
+        
+        patientData = {
+          patient: patientRes,
+          diagnoses: [],
+          medications: [],
+          allergies: [],
+          observations: [],
+          visits: []
+        };
+
+        // Fetch related resources using Bahmni APIs
+        const [diagnoses, medications, allergies, observations, visits] = await Promise.all([
+          fetchREST(`/bahmnicore/diagnosis?patientUuid=${uuid}`),
+          fetchREST(`/bahmnicore/medicationRequest?patientUuid=${uuid}`),
+          fetchREST(`/bahmnicore/allergy?patientUuid=${uuid}`),
+          fetchREST(`/obs?patient=${uuid}&v=full`),
+          fetchREST(`/visit?patient=${uuid}&v=full`)
+        ]);
+
+        if (diagnoses?.results) patientData.diagnoses = diagnoses.results;
+        if (medications?.results) patientData.medications = medications.results;
+        if (allergies?.results) patientData.allergies = allergies.results;
+        if (observations?.results) patientData.observations = observations.results;
+        if (visits?.results) patientData.visits = visits.results;
+
+        renderPatientData();
+      } catch (e) {
+        showError(`Error loading patient data: ${e.message}`);
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('error').style.display = 'block';
+      document.getElementById('error').textContent = msg;
+    }
+
+    function renderPatientData() {
+      const p = patientData.patient;
+      const name = p.name?.[0];
+      const dob = p.birthDate;
+      const id = p.identifier?.[0]?.value || 'N/A';
+
+      // Render header
+      document.getElementById('patient-header').style.display = 'flex';
+      document.getElementById('patient-name').textContent = name ? `${name.given?.[0] || ''} ${name.family || ''}`.trim() : 'Unknown';
+      document.getElementById('patient-id').textContent = `ID: ${id}`;
+      document.getElementById('patient-dob').textContent = `DOB: ${dob || 'N/A'}`;
+      document.getElementById('avatar').textContent = name ? (name.given?.[0]?.[0] || '?').toUpperCase() : '?';
+
+      // Render cards
+      renderConditions();
+      renderMedications();
+      renderAllergies();
+      renderObservations();
+      renderEncounters();
+      renderImmunizations();
+
+      // Render table
+      renderTable();
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('relational-view').style.display = 'block';
+    }
+
+    function renderConditions() {
+      const list = document.getElementById('conditions-list');
+      if (!patientData.conditions.length) {
+        list.innerHTML = '<div class="empty">No conditions recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.conditions.map(c => `
+        <div class="item">
+          <div class="item-title">${c.code?.coding?.[0]?.display || 'Unknown'}</div>
+          <div class="item-detail">Status: ${c.clinicalStatus?.coding?.[0]?.display || 'Unknown'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderMedications() {
+      const list = document.getElementById('medications-list');
+      if (!patientData.medications.length) {
+        list.innerHTML = '<div class="empty">No medications recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.medications.map(m => `
+        <div class="item">
+          <div class="item-title">${m.medicationCodeableConcept?.coding?.[0]?.display || 'Unknown'}</div>
+          <div class="item-detail">Status: ${m.status || 'Unknown'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAllergies() {
+      const list = document.getElementById('allergies-list');
+      if (!patientData.allergies.length) {
+        list.innerHTML = '<div class="empty">No allergies recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.allergies.map(a => `
+        <div class="item">
+          <div class="item-title">${a.code?.coding?.[0]?.display || 'Unknown'}</div>
+          <div class="item-detail">Reaction: ${a.reaction?.[0]?.manifestation?.[0]?.coding?.[0]?.display || 'Unknown'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderObservations() {
+      const list = document.getElementById('observations-list');
+      const labs = patientData.observations.filter(o => o.category?.some(c => c.coding?.some(cd => cd.code === 'laboratory')));
+      if (!labs.length) {
+        list.innerHTML = '<div class="empty">No lab results recorded</div>';
+        return;
+      }
+      list.innerHTML = labs.slice(0, 10).map(o => `
+        <div class="item">
+          <div class="item-title">${o.code?.coding?.[0]?.display || 'Unknown'}</div>
+          <div class="item-detail">Value: ${o.valueQuantity?.value || o.valueString || 'N/A'} ${o.valueQuantity?.unit || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderEncounters() {
+      const list = document.getElementById('encounters-list');
+      if (!patientData.encounters.length) {
+        list.innerHTML = '<div class="empty">No encounters recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.encounters.map(e => `
+        <div class="item">
+          <div class="item-title">${e.type?.[0]?.coding?.[0]?.display || 'Encounter'}</div>
+          <div class="item-detail">Date: ${e.period?.start?.split('T')[0] || 'N/A'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderImmunizations() {
+      const list = document.getElementById('immunizations-list');
+      if (!patientData.immunizations.length) {
+        list.innerHTML = '<div class="empty">No immunizations recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.immunizations.map(i => `
+        <div class="item">
+          <div class="item-title">${i.vaccineCode?.coding?.[0]?.display || 'Unknown'}</div>
+          <div class="item-detail">Date: ${i.occurrenceDateTime?.split('T')[0] || 'N/A'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('table-body');
+      const rows = [];
+
+      patientData.conditions.forEach(c => {
+        rows.push({
+          type: 'Condition',
+          code: c.code?.coding?.[0]?.code || '',
+          display: c.code?.coding?.[0]?.display || '',
+          date: c.recordedDate?.split('T')[0] || '',
+          value: c.clinicalStatus?.coding?.[0]?.display || ''
+        });
+      });
+
+      patientData.medications.forEach(m => {
+        rows.push({
+          type: 'Medication',
+          code: m.medicationCodeableConcept?.coding?.[0]?.code || '',
+          display: m.medicationCodeableConcept?.coding?.[0]?.display || '',
+          date: m.authoredOn?.split('T')[0] || '',
+          value: m.status || ''
+        });
+      });
+
+      patientData.observations.forEach(o => {
+        rows.push({
+          type: 'Observation',
+          code: o.code?.coding?.[0]?.code || '',
+          display: o.code?.coding?.[0]?.display || '',
+          date: o.effectiveDateTime?.split('T')[0] || '',
+          value: o.valueQuantity?.value || o.valueString || ''
+        });
+      });
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.type}</td>
+          <td>${r.code}</td>
+          <td>${r.display}</td>
+          <td>${r.date}</td>
+          <td>${r.value}</td>
+        </tr>
+      `).join('');
+    }
+
+    // View toggle
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const view = btn.dataset.view;
+        document.getElementById('relational-view').style.display = view === 'relational' ? 'block' : 'none';
+        document.getElementById('table-view').style.display = view === 'table' ? 'block' : 'none';
+      });
+    });
+
+    // Load on init
+    loadPatientData();
+  </script>
+</body>
+</html>

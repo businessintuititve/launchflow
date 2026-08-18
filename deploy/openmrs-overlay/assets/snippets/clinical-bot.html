@@ -1,0 +1,98 @@
+<!-- CAREOS-OVERLAY:clinical-bot -->
+<style>
+  .careos-bot-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px; }
+  .careos-bot-modal { background: white; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; }
+  .careos-bot-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 30px; text-align: center; }
+  .careos-bot-header h1 { font-size: 28px; margin-bottom: 8px; font-weight: 700; }
+  .careos-bot-header p { font-size: 14px; opacity: 0.9; }
+  .careos-bot-content { padding: 40px 30px; }
+  .careos-bot-step { margin-bottom: 32px; display: flex; gap: 20px; }
+  .careos-bot-step:last-child { margin-bottom: 0; }
+  .careos-bot-number { flex-shrink: 0; width: 40px; height: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+  .careos-bot-step-content h3 { color: #333; font-size: 16px; margin-bottom: 6px; font-weight: 600; }
+  .careos-bot-step-content p { color: #666; font-size: 14px; line-height: 1.6; }
+  .careos-bot-step-content strong { color: #667eea; font-weight: 600; }
+  .careos-bot-highlight { background: #f0f4ff; border-left: 4px solid #667eea; padding: 12px 16px; border-radius: 4px; margin-top: 12px; font-size: 13px; color: #555; }
+  .careos-bot-footer { padding: 20px 30px; background: #f8f9fa; text-align: center; border-top: 1px solid #eee; }
+  .careos-bot-footer button { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 32px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+  .careos-bot-footer button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4); }
+  .careos-bot-footer button:active { transform: translateY(0); }
+  .careos-bot-feature-list { list-style: none; margin-top: 12px; }
+  .careos-bot-feature-list li { padding: 6px 0; color: #666; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .careos-bot-feature-list li:before { content: "\2713"; color: #667eea; font-weight: bold; font-size: 14px; }
+</style>
+<script>
+/* Onboarding wizard, shown on the patient list until explicitly acknowledged.
+   Dismissal is CTA-only (no close X, no click-outside) so the operator cannot
+   skip past the instructions by accident. Acknowledgement is remembered for the
+   session via the careos-bot-completed flag. */
+(function() {
+  var FLAG = 'careos-bot-completed';
+
+  function build() {
+    var overlay = document.createElement('div');
+    overlay.className = 'careos-bot-overlay';
+    overlay.id = 'careos-bot-overlay';
+    overlay.innerHTML = '<div class="careos-bot-modal">' +
+      '<div class="careos-bot-header">' +
+        '<h1>Welcome to CareOS</h1>' +
+        '<p>Your comprehensive relational EHR view</p>' +
+      '</div>' +
+      '<div class="careos-bot-content">' +
+        '<div class="careos-bot-step">' +
+          '<div class="careos-bot-number">1</div>' +
+          '<div class="careos-bot-step-content">' +
+            '<h3>Select a Patient</h3>' +
+            '<p>Click on any patient from the list to open their chart and view their medical records.</p>' +
+            '<div class="careos-bot-highlight">You\'ll see the standard EHR view with patient information, diagnoses, medications, and more.</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="careos-bot-step">' +
+          '<div class="careos-bot-number">2</div>' +
+          '<div class="careos-bot-step-content">' +
+            '<h3>Click the CareOS Relational Tab</h3>' +
+            '<p>Once in the patient\'s chart, look for the <strong>"CareOS Relational"</strong> tab next to the "General" tab at the top.</p>' +
+            '<div class="careos-bot-highlight">This tab gives you a relational view showing how all the patient\'s medical data is connected, pulled live via FHIR.</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="careos-bot-step">' +
+          '<div class="careos-bot-number">3</div>' +
+          '<div class="careos-bot-step-content">' +
+            '<h3>Explore the Relational View</h3>' +
+            '<p>In the CareOS view, you can:</p>' +
+            '<ul class="careos-bot-feature-list">' +
+              '<li>See all problems, medications, allergies, and labs at a glance</li>' +
+              '<li>Click any item to see what other records are connected to it</li>' +
+              '<li>Understand relationships between diagnoses, treatments, and test results</li>' +
+              '<li>Toggle between relational and traditional views</li>' +
+            '</ul>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="careos-bot-footer">' +
+        '<button type="button" id="careos-bot-cta">Got it, let\'s go</button>' +
+      '</div>' +
+    '</div>';
+    document.body.appendChild(overlay);
+
+    var cta = document.getElementById('careos-bot-cta');
+    if (cta) cta.onclick = function () {
+      try { sessionStorage.setItem(FLAG, 'true'); } catch (e) {}
+      overlay.remove();
+    };
+  }
+
+  function showBot() {
+    try { if (sessionStorage.getItem(FLAG)) return; } catch (e) {}
+    if (document.getElementById('careos-bot-overlay')) return;
+    var hash = window.location.hash || '';
+    var onSearch = hash.indexOf('/patient/search') !== -1 || hash === '';
+    if (!onSearch) return;
+    setTimeout(build, 800);
+  }
+
+  window.addEventListener('load', showBot);
+  window.addEventListener('hashchange', showBot);
+})();
+</script>
+<!-- /CAREOS-OVERLAY:clinical-bot -->

@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CareOS — Decks</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  /* ── Reset & page setup ───────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:   #0d0d0d;
+    --blue:  #4d6fff;
+    --lime:  #c4ff4d;
+    --white: #ffffff;
+    --dim:   rgba(255,255,255,0.45);
+    --rule:  rgba(255,255,255,0.10);
+    --slide-w: 1120px;
+    --slide-h: 630px;
+  }
+
+  html { background: #1a1a1a; }
+
+  body {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ── Slide container ──────────────────────────────────────── */
+  .slide {
+    width: var(--slide-w);
+    height: var(--slide-h);
+    margin: 24px auto;
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    background: var(--ink);
+    color: var(--white);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  /* Print: fit each slide to a landscape A4/letter page */
+  @page { size: 1120px 630px; margin: 0; }
+  @media print {
+    html { background: none; }
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      border-radius: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    .no-print { display: none !important; }
+  }
+
+  /* ── Shared typography ────────────────────────────────────── */
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 14px;
+  }
+  .eyebrow.lime { color: var(--lime); }
+
+  h1 { font-size: 72px; font-weight: 700; line-height: .95; letter-spacing: -.025em; }
+  h2 { font-size: 44px; font-weight: 700; line-height: 1;   letter-spacing: -.02em;  }
+  h3 { font-size: 22px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em;  }
+
+  .body-sm { font-size: 13px; line-height: 1.65; color: var(--dim); }
+  .body-md { font-size: 15px; line-height: 1.6;  color: var(--dim); }
+
+  /* ── Nav research link ────────────────────────────────────── */
+  .nav-research-link {
+    color: #22a09b;
+    text-decoration: none;
+    font-size: 10px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase;
+    border: 1px solid rgba(34,160,155,.35);
+    border-radius: 100px;
+    padding: 3px 10px;
+    transition: background .15s, border-color .15s;
+  }
+  .nav-research-link:hover {
+    background: rgba(34,160,155,.12);
+    border-color: rgba(34,160,155,.6);
+  }
+
+  /* ── Top nav strip (matches cover design) ─────────────────── */
+  .nav-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 48px 0;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--blue);
+    flex-shrink: 0;
+  }
+
+  /* ── Slide number badge ───────────────────────────────────── */
+  .slide-num {
+    position: absolute;
+    bottom: 24px;
+    right: 48px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: rgba(255,255,255,.2);
+  }
+
+  /* ── Accent line (lime underline, like cover) ─────────────── */
+  .accent-line {
+    display: inline-block;
+    width: 80px;
+    height: 2px;
+    background: var(--lime);
+    margin-bottom: 6px;
+  }
+
+  /* ── Divider ──────────────────────────────────────────────── */
+  .rule { width: 100%; height: 1px; background: var(--rule); flex-shrink: 0; }
+
+  /* ════════════════════════════════════════════════════════════
+     SLIDE 1 — Cover
+  ════════════════════════════════════════════════════════════ */
+  #s1 { background: #0b0b0b; }
+
+  #s1 .nav-strip { padding-bottom: 0; }
+
+  #s1 .wordmark {
+    position: absolute;
+    bottom: 112px;
+    left: 48px;
+  }
+  #s1 .wordmark h1 {
+    font-size: 96px;
+    color: var(--blue);
+    line-height: .9;
+  }
+
+  #s1 .byline {
+    position: absolute;
+    bottom: 36px;
+    right: 48px;
+    text-align: right;
+  }
+  #s1 .byline .by-script {
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: rgba(255,255,255,.4);
+    margin-bottom: 4px;
+  }
+  #s1 .byline .lf-name {
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    font-size: 26px;
+    color: var(--lime);
+    font-weight: 400;
+    border-bottom: 2px solid var(--lime);
+    padding-bottom: 2px;
+  }
+
+  #s1 .tagline {
+    position: absolute;
+    bottom: 56px;
+    left: 48px;
+    font-size: 13px;
+    color: rgba(255,255,255,.35);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     SLIDE 2 — The Problem
+  ════════════════════════════════════════════════════════════ */
+  #s2 { background: #0d0d0d; }
+  #s2 .content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 40px 48px 48px;
+  }
+  #s2 .left { padding-right: 48px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; }
+  #s2 .right { padding-left: 48px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+
+  .stat-card {
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 18px 22px;
+  }
+  .stat-card .stat-n {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-card .stat-label { font-size: 12px; color: var(--dim); }
+
+  /* ════════════════════════════════════════════════════════════
+     SLIDE 3 — CareOS Overview
+  ════════════════════════════════════════════════════════════ */
+  #s3 { background: #0f0f0f; }
+  #s3 .content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 0;
+    padding: 40px 48px 48px;
+  }
+  #s3 .left { padding-right: 48px; display: flex; flex-direction: column; justify-content: center; }
+  #s3 .right { padding-left: 48px; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(196,255,77,.08);
+    border: 1px solid rgba(196,255,77,.2);
+    border-radius: 100px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--lime);
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); display: inline-block; }
+
+  .feature-row {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+  }
+  .feature-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .feature-icon.lime-bg { background: var(--lime); }
+  .feature-icon.blue-bg { background: var(--blue); }
+  .feature-icon.white-bg { background: rgba(255,255,255,.1); }
+
+  /* ════════════════════════════════════════════════════════════
+     SLIDE 4 — Architecture
+  ════════════════════════════════════════════════════════════ */
+  #s4 { background: #0b0b0b; }
+  #s4 .content {
+    flex: 1;
+    padding: 36px 48px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .arch-layer {
+    display: flex; align-items: stretch; gap: 0;
+    border: 1px solid var(--rule); border-radius: 14px; overflow: hidden;
+  }
+  .arch-label {
+    width: 140px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    writing-mode: horizontal-tb;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .arch-label.l1 { background: rgba(196,255,77,.12); color: var(--lime); border-right: 1px solid rgba(196,255,77,.2); }
+  .arch-label.l2 { background: rgba(77,111,255,.12); color: var(--blue); border-right: 1px solid rgba(77,111,255,.2); }
+  .arch-label.l3 { background: rgba(255,255,255,.05); color: rgba(255,255,255,.5); border-right: 1px solid var(--rule); }
+
+  .arch-body {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    padding: 14px 20px; flex-wrap: wrap;
+  }
+  .arch-chip {
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .arch-chip.lime { border-color: rgba(196,255,77,.3); color: var(--lime); background: rgba(196,255,77,.06); }
+  .arch-chip.blue { border-color: rgba(77,111,255,.3); color: #8da8ff; background: rgba(77,111,255,.06); }
+  .arch-arrow { color: var(--dim); font-size: 12px; }
+
+  /* ════════════════════════════════════════════════════════════
+     SLIDE 5 — CDS & Relational View
+  ════════════════════════════════════════════════════════════ */
+  #s5 { background: #0d0d0d; }
+  #s5 .content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 36px 48px 44px;
+  }
+
+  .cds-card {
+    border-radius: 18px;
+    padding: 28px 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cds-card.dark { background: #161616; border: 1px solid rgba(196,255,77,.15); }
+  .cds-card.light { background: #1a1a1a; border: 1px solid var(--rule); }
+
+  .cds-card .tag {
+    font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  }
+  .cds-card .tag.lime { color: var(--lime); }
+  .cds-card .tag.blue { color: var(--blue); }
+
+  .cds-card h3 { font-size: 20px; }
+
+  .check-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .check-item { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--dim); line-height: 1.5; }
+  .check-item .ck { color: var(--lime); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* ════════════════════════════════════════════════════════════
+     SLIDE 6 — Patient Fishbowl™ & Workflow Agents
+  ════════════════════════════════════════════════════════════ */
+  #s6 { background: #0b0b0b; }
+  #s6 .content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 36px 48px 44px;
+  }
+  #s6 .left { padding-right: 40px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  #s6 .right { padding-left: 40px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+
+  .fishbowl-stage {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    background: rgba(255,255,255,.03);
+    font-size: 12px;
+  }
+  .fishbowl-stage .stage-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .fishbowl-stage .stage-label { font-weight: 600; flex: 1; }
+  .fishbowl-stage .stage-time { font-size: 10px; color: var(--dim); }
+
+  .agent-card {
+    border-radius: 12px;
+    padding: 14px 18px;
+    border: 1px solid var(--rule);
+    background: rgba(255,255,255,.03);
+  }
+  .agent-card .a-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .agent-card .a-desc { font-size: 11px; color: var(--dim); line-height: 1.5; }
+  .agent-card .a-save { font-size: 10px; font-weight: 700; color: var(--lime); margin-top: 6px; letter-spacing: .05em; text-transform: uppercase; }
+
+  /* ════════════════════════════════════════════════════════════
+     SLIDE 7 — Standards & Tech Stack
+  ════════════════════════════════════════════════════════════ */
+  #s7 { background: #0f0f0f; }
+  #s7 .content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 36px 48px 44px;
+  }
+  #s7 .left { padding-right: 40px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  #s7 .right { padding-left: 40px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+
+  .std-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--rule);
+  }
+  .std-row .std-name { font-size: 12px; font-weight: 600; }
+  .std-badge {
+    font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 100px;
+  }
+  .std-badge.live  { background: rgba(34,160,107,.15); color: #22a06b; border: 1px solid rgba(34,160,107,.3); }
+  .std-badge.ready { background: rgba(77,111,255,.12); color: var(--blue); border: 1px solid rgba(77,111,255,.3); }
+  .std-badge.road  { background: rgba(255,255,255,.06); color: var(--dim); border: 1px solid var(--rule); }
+
+  .stack-group-title { font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-top: 10px; margin-bottom: 4px; }
+
+  /* ════════════════════════════════════════════════════════════
+     SLIDE 8 — Traction & Metrics
+  ════════════════════════════════════════════════════════════ */
+  #s8 { background: #0b0b0b; }
+  #s8 .content {
+    flex: 1;
+    padding: 36px 48px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .metric-tile {
+    border-radius: 16px;
+    padding: 20px 18px;
+    border: 1px solid var(--rule);
+    background: rgba(255,255,255,.03);
+  }
+  .metric-tile .m-n {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 1;
+    color: var(--lime);
+  }
+  .metric-tile .m-unit { font-size: 14px; color: var(--dim); font-weight: 500; }
+  .metric-tile .m-label { font-size: 11px; color: var(--dim); margin-top: 6px; line-height: 1.4; }
+
+  .traction-row {
+    display: flex; gap: 14px;
+  }
+  .traction-cell {
+    flex: 1;
+    border-radius: 14px;
+    padding: 16px 20px;
+    border: 1px solid var(--rule);
+    background: rgba(255,255,255,.03);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .traction-cell .tc-label { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .traction-cell .tc-value { font-size: 15px; font-weight: 700; }
+  .traction-cell .tc-sub { font-size: 11px; color: var(--dim); }
+
+  /* ════════════════════════════════════════════════════════════
+     SLIDE 9 — Roadmap
+  ════════════════════════════════════════════════════════════ */
+  #s9 { background: #0d0d0d; }
+  #s9 .content {
+    flex: 1;
+    padding: 36px 48px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .roadmap-phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; flex: 1; }
+  .phase-card {
+    border-radius: 16px;
+    border: 1px solid var(--rule);
+    background: rgba(255,255,255,.03);
+    padding: 20px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .phase-card .ph-tag {
+    font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 100px; display: inline-flex; align-items: center; gap: 5px;
+    width: fit-content;
+  }
+  .phase-card .ph-tag.now { background: rgba(196,255,77,.1); color: var(--lime); border: 1px solid rgba(196,255,77,.25); }
+  .phase-card .ph-tag.p2  { background: rgba(77,111,255,.1); color: var(--blue); border: 1px solid rgba(77,111,255,.25); }
+  .phase-card .ph-tag.p3  { background: rgba(255,255,255,.05); color: rgba(255,255,255,.5); border: 1px solid var(--rule); }
+  .phase-card .ph-tag.p4  { background: rgba(255,255,255,.03); color: rgba(255,255,255,.3); border: 1px solid rgba(255,255,255,.08); }
+
+  .phase-card h3 { font-size: 15px; }
+  .phase-card ul { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .phase-card ul li { font-size: 11px; color: var(--dim); padding-left: 14px; position: relative; line-height: 1.4; }
+  .phase-card ul li::before { content: '–'; position: absolute; left: 0; color: rgba(255,255,255,.2); }
+
+  /* ════════════════════════════════════════════════════════════
+     SLIDE 10 — CTA / Contact
+  ════════════════════════════════════════════════════════════ */
+  #s10 { background: #0b0b0b; }
+  #s10 .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 40px 80px;
+    text-align: center;
+  }
+  #s10 h2 { font-size: 52px; color: var(--white); }
+  #s10 .sub { font-size: 15px; color: var(--dim); max-width: 520px; line-height: 1.65; }
+
+  .cta-links {
+    display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 8px;
+  }
+  .cta-link-tile {
+    border-radius: 14px;
+    border: 1px solid var(--rule);
+    padding: 16px 24px;
+    text-align: left;
+    min-width: 200px;
+  }
+  .cta-link-tile .cl-label { font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+  .cta-link-tile .cl-val { font-size: 13px; font-weight: 600; color: var(--blue); }
+
+  .wordmark-footer {
+    display: flex; align-items: center; gap: 12px; margin-top: 4px;
+  }
+  .wordmark-footer .wf-care { font-size: 28px; font-weight: 700; color: var(--blue); letter-spacing: -.01em; }
+  .wordmark-footer .wf-sep { width: 1px; height: 28px; background: var(--rule); }
+  .wordmark-footer .wf-lf { font-family: 'Georgia', serif; font-style: italic; font-size: 18px; color: var(--lime); border-bottom: 1.5px solid var(--lime); padding-bottom: 2px; }
+
+  /* ── Print button ─────────────────────────────────────────── */
+  .print-btn {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: var(--lime); color: #111; border: none;
+    padding: 12px 22px; border-radius: 100px;
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center;
+    gap: 8px; box-shadow: 0 4px 24px rgba(0,0,0,.4);
+  }
+  .back-btn {
+    position: fixed; bottom: 24px; left: 24px; z-index: 999;
+    background: rgba(255,255,255,.08); color: rgba(255,255,255,.7);
+    border: 1px solid rgba(255,255,255,.15);
+    padding: 12px 22px; border-radius: 100px;
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.4);
+  }
+
+  /* ── Chooser screen ───────────────────────────────────────── */
+  #chooser {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #0b0b0b;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  #chooser .ch-eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--blue); margin-bottom: 18px;
+  }
+  #chooser h1 {
+    font-size: 64px; color: var(--white); letter-spacing: -.03em;
+    line-height: .95; text-align: center; margin-bottom: 12px;
+  }
+  #chooser h1 span { color: var(--blue); }
+  #chooser .ch-sub {
+    font-size: 14px; color: rgba(255,255,255,.4);
+    letter-spacing: .04em; text-transform: uppercase;
+    font-weight: 500; margin-bottom: 56px;
+  }
+  #chooser .ch-cards { display: flex; gap: 24px; }
+  #chooser .ch-card {
+    width: 340px; border-radius: 20px;
+    border: 1px solid var(--rule); background: rgba(255,255,255,.03);
+    padding: 36px 32px 32px;
+    display: flex; flex-direction: column; gap: 16px;
+    cursor: pointer; transition: border-color .2s, background .2s, transform .15s;
+    text-decoration: none; color: inherit;
+  }
+  #chooser .ch-card:hover { transform: translateY(-3px); }
+  #chooser .ch-card.investor { border-color: rgba(77,111,255,.25); background: rgba(77,111,255,.05); }
+  #chooser .ch-card.investor:hover { border-color: rgba(77,111,255,.5); background: rgba(77,111,255,.09); }
+  #chooser .ch-card.research { border-color: rgba(34,160,155,.25); background: rgba(34,160,155,.05); }
+  #chooser .ch-card.research:hover { border-color: rgba(34,160,155,.5); background: rgba(34,160,155,.09); }
+  #chooser .ch-card .ck-tag {
+    font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  }
+  #chooser .ch-card.investor .ck-tag { color: var(--blue); }
+  #chooser .ch-card.research .ck-tag { color: #22a09b; }
+  #chooser .ch-card .ck-title { font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+  #chooser .ch-card .ck-desc { font-size: 13px; color: rgba(255,255,255,.45); line-height: 1.6; flex: 1; }
+  #chooser .ch-card .ck-meta {
+    font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: rgba(255,255,255,.25); border-top: 1px solid var(--rule); padding-top: 14px;
+  }
+  #chooser .ch-card .ck-arrow { font-size: 20px; transition: transform .2s; }
+  #chooser .ch-card:hover .ck-arrow { transform: translateX(4px); }
+  #chooser .ch-footer {
+    margin-top: 52px; font-size: 11px; color: rgba(255,255,255,.15); letter-spacing: .06em;
+  }
+
+  /* hide slides until a deck is chosen */
+  body.deck-hidden .slide,
+  body.deck-hidden .print-btn,
+  body.deck-hidden .back-btn { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ══ CHOOSER SCREEN ══════════════════════════════════════ -->
+<div id="chooser">
+  <div class="ch-eyebrow">CareOS by LaunchFlow</div>
+  <h1>CARE<span>OS</span></h1>
+  <div class="ch-sub">Select a presentation</div>
+  <div class="ch-cards">
+    <a class="ch-card investor" href="#" onclick="showDeck(event)">
+      <div class="ck-tag">Investor Pitch</div>
+      <div class="ck-title">Investor<br>Pitch Deck</div>
+      <div class="ck-desc">Product vision, architecture, traction, market opportunity, and roadmap for investors and partners.</div>
+      <div class="ck-meta">10 Slides · June 2026</div>
+      <div class="ck-arrow">→</div>
+    </a>
+    <a class="ch-card research" href="careos-research-pitch-deck.html">
+      <div class="ck-tag">Research Pitch</div>
+      <div class="ck-title">Research<br>Pitch Deck</div>
+      <div class="ck-desc">Academic framing, research aims, convergent mixed-methods study design, and evaluation matrix.</div>
+      <div class="ck-meta">12 Slides · June 2026</div>
+      <div class="ck-arrow">→</div>
+    </a>
+  </div>
+  <div class="ch-footer">Business Intuitive Inc. (DBA LaunchFlow) · Washington State · June 2026</div>
+</div>
+
+<button class="print-btn no-print" onclick="window.print()">⬇ Save as PDF</button>
+<a class="back-btn no-print" href="careos-pitch-deck.html">← All Decks</a>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 1 — Cover
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s1">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>CLINICAL WORK THAT WORKS ITSELF.</span>
+    <span style="display:flex;align-items:center;gap:14px;">BRAND GUIDES <a class="nav-research-link no-print" href="careos-research-pitch-deck.html">Research Deck →</a></span>
+  </div>
+
+  <div class="wordmark">
+    <h1>CARE<br>OS</h1>
+  </div>
+
+  <div class="tagline">Every patient deserves one complete, portable health record.</div>
+
+  <div class="byline">
+    <div class="by-script">by</div>
+    <div class="lf-name">LaunchFlow</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 2 — The Problem
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>THE PROBLEM</span>
+    <span style="display:flex;align-items:center;gap:14px;">launchflow.tech <a class="nav-research-link no-print" href="careos-research-pitch-deck.html">Research Deck →</a></span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow">The 7:45 AM Problem</div>
+      <h2>Maria re-enters data<br>that already exists.</h2>
+      <p class="body-md" style="margin-top:18px;">
+        Maria is a front-desk coordinator. Every morning she manually re-enters demographics, insurance, medications, and allergies across three EHR portals. It takes 4 hours — for data that's already in those systems.
+      </p>
+      <p class="body-sm" style="margin-top:12px;">
+        This is not a staffing problem. It's an interoperability problem. FHIR R4, SMART on FHIR, and HL7 v2 already exist. What's been missing is a relay that speaks all of them.
+      </p>
+    </div>
+    <div class="right">
+      <div class="stat-card">
+        <div class="stat-n" style="color:var(--blue)">30,000</div>
+        <div class="stat-label">discrete admin actions per 4,000-visit clinic per year</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-n" style="color:var(--lime)">5,280 hrs</div>
+        <div class="stat-label">structural annual staff shortfall (demand vs. capacity)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-n" style="color:#ff6b5b;">34.2%</div>
+        <div class="stat-label" style="color:var(--dim)">of total U.S. healthcare spend is administrative (JAMA 2019)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-n" style="color:rgba(255,255,255,.6)">50%+</div>
+        <div class="stat-label">physician burnout rate — driven by documentation overhead (AMA 2023)</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">02 / 10</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 3 — CareOS Overview
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>WHAT IT IS</span>
+    <span style="display:flex;align-items:center;gap:14px;">launchflow.tech <a class="nav-research-link no-print" href="careos-research-pitch-deck.html">Research Deck →</a></span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow lime">Patient-Mediated Clinical OS</div>
+      <h2>One relay.<br>Every EHR.<br>One record.</h2>
+      <p class="body-md" style="margin-top:18px;">
+        CareOS sits between existing EHRs and the patient — absorbing administrative overflow via a standards-based, HIPAA-grade relay. The patient is the permission layer: FHIR Consent resources gate every data movement.
+      </p>
+      <div class="pill-row">
+        <span class="pill"><span class="dot"></span>FHIR R4</span>
+        <span class="pill"><span class="dot"></span>SMART on FHIR</span>
+        <span class="pill"><span class="dot"></span>CDS Hooks</span>
+        <span class="pill"><span class="dot"></span>HL7 v2 MLLP</span>
+        <span class="pill"><span class="dot"></span>USCDI v3</span>
+        <span class="pill"><span class="dot"></span>Bulk Data</span>
+      </div>
+    </div>
+    <div class="right">
+      <div class="feature-row">
+        <div class="feature-icon lime-bg">🏥</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:3px;">Clinic surfaces</div>
+          <div class="body-sm">Work queue, order composer, check-in scanner, CDS console — all connected to one relay.</div>
+        </div>
+      </div>
+      <div class="feature-row">
+        <div class="feature-icon blue-bg">🐟</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:3px;">Patient Fishbowl™</div>
+          <div class="body-sm">Patients see exactly where their care stands in real time — no phone call needed.</div>
+        </div>
+      </div>
+      <div class="feature-row">
+        <div class="feature-icon white-bg">🔗</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:3px;">Tamper-evident audit chain</div>
+          <div class="body-sm">Every PHI access is SHA-256 hash-chained. Verifiable live at <span style="color:var(--blue);font-size:11px;">/api/relay/audit/verify</span>.</div>
+        </div>
+      </div>
+      <div class="feature-row">
+        <div class="feature-icon" style="background:rgba(255,210,63,.15);">🔬</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:3px;">Research network</div>
+          <div class="body-sm">De-identified, clinician-validated data pool with patient-consent gating and reward wallet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">03 / 10</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 4 — Architecture
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>ARCHITECTURE</span>
+    <span style="display:flex;align-items:center;gap:14px;">launchflow.tech <a class="nav-research-link no-print" href="careos-research-pitch-deck.html">Research Deck →</a></span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="eyebrow lime">Three-Layer Architecture</div>
+    <div class="arch-layer">
+      <div class="arch-label l1">Layer 1<br>Universal<br>EHR Relay</div>
+      <div class="arch-body">
+        <span class="arch-chip lime">HL7 v2 / MLLP</span>
+        <span class="arch-arrow">→</span>
+        <span class="arch-chip lime">FHIR R4 Bundle</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip">FHIR Webhook</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip">SMART Backend Services</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip">Epic / Cerner / VA</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip" style="color:var(--dim)">TEFCA / QHIN (Phase 3)</span>
+      </div>
+    </div>
+    <div class="arch-layer">
+      <div class="arch-label l2">Layer 2<br>Security<br>& Trust</div>
+      <div class="arch-body">
+        <span class="arch-chip blue">AES-256-GCM Encryption</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip blue">SHA-256 Hash Chain</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip">JWT / PKCE Auth</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip">FHIR Consent Gating</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip">HIPAA §164.312(b)</span>
+      </div>
+    </div>
+    <div class="arch-layer">
+      <div class="arch-label l3">Layer 3<br>Workflow<br>Agents</div>
+      <div class="arch-body">
+        <span class="arch-chip">IntakeAgent</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip">LabLoopAgent</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip">RxLoopAgent</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip lime">CDS Hooks Cards</span>
+        <span class="arch-arrow">·</span>
+        <span class="arch-chip lime">Relational CDS Console</span>
+        <span style="font-size:10px;color:var(--dim);margin-left:6px;">— deterministic, no LLM</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:28px;margin-top:6px;">
+      <div style="font-size:11px;color:var(--dim);">Stack: <span style="color:var(--white);font-weight:600;">FastAPI · Python 3.11 · PostgreSQL 15 · React 18 · TypeScript · Vite · Docker Compose · Cloudflare Tunnel</span></div>
+    </div>
+  </div>
+  <div class="slide-num">04 / 10</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 5 — CDS & Relational View
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>CDS & RELATIONAL VIEW</span>
+    <span style="display:flex;align-items:center;gap:14px;">launchflow.tech <a class="nav-research-link no-print" href="careos-research-pitch-deck.html">Research Deck →</a></span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="cds-card dark">
+      <div class="tag lime">CDS Hooks</div>
+      <h3>Cards fire inside<br>Epic &amp; Cerner</h3>
+      <p class="body-sm" style="margin-top:2px;">
+        CareOS registers as a CDS Hooks provider. When a clinician opens a chart or selects an order, safety cards surface inline — no tab-switching, no separate portal.
+      </p>
+      <div class="check-list">
+        <div class="check-item"><span class="ck">✓</span><span><code style="font-size:10px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;">patient-view</code> hook — context card on chart open</span></div>
+        <div class="check-item"><span class="ck">✓</span><span><code style="font-size:10px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;">order-select</code> hook — allergy / interaction advisory</span></div>
+        <div class="check-item"><span class="ck">✓</span><span><code style="font-size:10px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;">order-sign</code> hook — pre-sign compliance check</span></div>
+        <div class="check-item"><span class="ck">✓</span><span>Discovery endpoint: <code style="font-size:10px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;">GET /cds-services</code></span></div>
+      </div>
+    </div>
+    <div class="cds-card light">
+      <div class="tag blue">Relational View</div>
+      <h3>Cross-domain links,<br>not tabs</h3>
+      <p class="body-sm" style="margin-top:2px;">
+        Medications, allergies, labs, and problems are linked relationally. A drug conflict surfaces the moment you select the medication — not after you navigate to a separate reconciliation screen.
+      </p>
+      <div class="check-list">
+        <div class="check-item"><span class="ck" style="color:var(--blue);">✓</span><span>Visual force-directed graph — patient record as a network</span></div>
+        <div class="check-item"><span class="ck" style="color:var(--blue);">✓</span><span>Live allergy / medication cross-domain conflict detection</span></div>
+        <div class="check-item"><span class="ck" style="color:var(--blue);">✓</span><span>Order composer with inline CDS advisory panel</span></div>
+        <div class="check-item"><span class="ck" style="color:var(--blue);">✓</span><span>All 22 FHIR R4 resource types traversable</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">05 / 10</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 6 — Patient Fishbowl™ & Workflow Agents
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>PATIENT EXPERIENCE & WORKFLOW AGENTS</span>
+    <span style="display:flex;align-items:center;gap:14px;">launchflow.tech <a class="nav-research-link no-print" href="careos-research-pitch-deck.html">Research Deck →</a></span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow lime">Patient Fishbowl™</div>
+      <h3 style="margin-bottom:14px;">Where does my care stand?<br><span style="color:var(--dim);font-weight:400;font-size:16px;">Real time. No phone call.</span></h3>
+      <div class="fishbowl-stage">
+        <div class="stage-dot" style="background:#22a06b;"></div>
+        <div class="stage-label">Check-in received</div>
+        <div class="stage-time">7:45 AM</div>
+      </div>
+      <div class="fishbowl-stage">
+        <div class="stage-dot" style="background:#22a06b;"></div>
+        <div class="stage-label">Intake review — 2 flags resolved</div>
+        <div class="stage-time">8:02 AM</div>
+      </div>
+      <div class="fishbowl-stage">
+        <div class="stage-dot" style="background:#22a06b;"></div>
+        <div class="stage-label">Clinician notified</div>
+        <div class="stage-time">8:05 AM</div>
+      </div>
+      <div class="fishbowl-stage">
+        <div class="stage-dot" style="background:#ffd23f;"></div>
+        <div class="stage-label">Lab order sent → awaiting result</div>
+        <div class="stage-time">9:12 AM</div>
+      </div>
+      <div class="fishbowl-stage" style="opacity:.4;">
+        <div class="stage-dot" style="background:#555;"></div>
+        <div class="stage-label">Summary &amp; discharge</div>
+        <div class="stage-time">—</div>
+      </div>
+      <div style="font-size:11px;color:var(--dim);margin-top:10px;">Live WebSocket updates · Zero PHI to unauthenticated viewers · Read-only — never writes back to EHR</div>
+    </div>
+    <div class="right">
+      <div class="eyebrow">Workflow Agents</div>
+      <div class="agent-card">
+        <div class="a-title">🗂 IntakeAgent</div>
+        <div class="a-desc">Scores record completeness, flags missing insurance, allergy conflicts, and incomplete demographics before the patient arrives.</div>
+        <div class="a-save">↑ 8–12 min saved per intake encounter</div>
+      </div>
+      <div class="agent-card">
+        <div class="a-title">🔬 LabLoopAgent</div>
+        <div class="a-desc">Correlates HL7 v2 lab results to outstanding FHIR ServiceRequests, marks loops closed, surfaces abnormals in the work queue.</div>
+        <div class="a-save">↑ Loop closure: days → hours</div>
+      </div>
+      <div class="agent-card">
+        <div class="a-title">💊 RxLoopAgent</div>
+        <div class="a-desc">Tracks MedicationRequest from order through dispense confirmation. Surfaces unconfirmed prescriptions before end of day.</div>
+        <div class="a-save">↑ Rx confirmation latency eliminated</div>
+      </div>
+      <div style="font-size:10px;color:var(--dim);margin-top:2px;padding:8px 0;">All agents are deterministic rule engines. No LLM touches the clinical record.</div>
+    </div>
+  </div>
+  <div class="slide-num">06 / 10</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 7 — Standards & Tech Stack
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>STANDARDS & TECH STACK</span>
+    <span style="display:flex;align-items:center;gap:14px;">launchflow.tech <a class="nav-research-link no-print" href="careos-research-pitch-deck.html">Research Deck →</a></span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="left">
+      <div class="eyebrow lime">Standards Conformance</div>
+      <div class="std-row"><span class="std-name">FHIR R4 (22 resource types)</span><span class="std-badge live">Live</span></div>
+      <div class="std-row"><span class="std-name">SMART on FHIR (EHR + Standalone + Backend)</span><span class="std-badge live">Live</span></div>
+      <div class="std-row"><span class="std-name">CDS Hooks (patient-view / order-select / order-sign)</span><span class="std-badge live">Live</span></div>
+      <div class="std-row"><span class="std-name">HL7 v2.5 / MLLP (ADT, ORM, ORU, MDM)</span><span class="std-badge live">Live</span></div>
+      <div class="std-row"><span class="std-name">USCDI v3 (all 24 data classes mapped)</span><span class="std-badge live">Live</span></div>
+      <div class="std-row"><span class="std-name">FHIR Bulk Data $export (async NDJSON)</span><span class="std-badge live">Live</span></div>
+      <div class="std-row"><span class="std-name">HIPAA §164.312(b) — Hash-chained audit</span><span class="std-badge live">Live</span></div>
+      <div class="std-row"><span class="std-name">TEFCA / QHIN connector</span><span class="std-badge road">Phase 3</span></div>
+    </div>
+    <div class="right">
+      <div class="eyebrow">Technology Stack</div>
+      <div class="stack-group-title">Frontend</div>
+      <div class="std-row"><span class="std-name">React 18.3 · TypeScript 5.4 · Vite 5.1</span><span class="std-badge live">Live</span></div>
+      <div class="std-row"><span class="std-name">Tailwind CSS 3.4 · Framer Motion · Lucide</span><span class="std-badge live">Live</span></div>
+      <div class="stack-group-title">Backend</div>
+      <div class="std-row"><span class="std-name">FastAPI · Python 3.11 · SQLAlchemy 2 (async)</span><span class="std-badge live">Live</span></div>
+      <div class="std-row"><span class="std-name">PostgreSQL 15 · JWT HS256 · Resend</span><span class="std-badge live">Live</span></div>
+      <div class="stack-group-title">Infrastructure</div>
+      <div class="std-row"><span class="std-name">Docker Compose · Nginx · Cloudflare Tunnel</span><span class="std-badge live">Live</span></div>
+      <div class="std-row"><span class="std-name">AES-256-GCM at rest · TLS 1.3 via Cloudflare</span><span class="std-badge live">Live</span></div>
+    </div>
+  </div>
+  <div class="slide-num">07 / 10</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 8 — Traction & Metrics
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>TRACTION & METRICS</span>
+    <span style="display:flex;align-items:center;gap:14px;">launchflow.tech <a class="nav-research-link no-print" href="careos-research-pitch-deck.html">Research Deck →</a></span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="eyebrow lime">Measured Performance — June 2026</div>
+    <div class="metric-grid">
+      <div class="metric-tile">
+        <div class="m-n">0.174</div>
+        <div class="m-unit">ms</div>
+        <div class="m-label">p50 HL7 v2 → FHIR R4 transform overhead (200-iteration benchmark)</div>
+      </div>
+      <div class="metric-tile">
+        <div class="m-n">59<span class="m-unit">/59</span></div>
+        <div class="m-label">correctness invariants passing across 7 subsystems</div>
+      </div>
+      <div class="metric-tile">
+        <div class="m-n">36<span class="m-unit">/36</span></div>
+        <div class="m-label">production audit chain entries verified — live endpoint</div>
+      </div>
+      <div class="metric-tile">
+        <div class="m-n">47<span class="m-unit">+ min</span></div>
+        <div class="m-label">estimated admin time saved per coordinator per shift</div>
+      </div>
+    </div>
+    <div class="traction-row">
+      <div class="traction-cell">
+        <div class="tc-label">Live deployment</div>
+        <div class="tc-value" style="color:var(--blue);">launchflow.tech</div>
+        <div class="tc-sub">Docker Compose + Cloudflare Tunnel · macOS host</div>
+      </div>
+      <div class="traction-cell">
+        <div class="tc-label">Research study</div>
+        <div class="tc-value">UW-affiliated IRB</div>
+        <div class="tc-sub">Active June 2026 · participant interactions tracked</div>
+      </div>
+      <div class="traction-cell">
+        <div class="tc-label">Audit chain proof</div>
+        <div class="tc-value" style="font-size:11px;color:var(--blue);">GET /api/relay/audit/verify</div>
+        <div class="tc-sub">Returns live cryptographic chain-integrity result</div>
+      </div>
+      <div class="traction-cell">
+        <div class="tc-label">Annual clinic impact (modelled)</div>
+        <div class="tc-value">~30,000 actions</div>
+        <div class="tc-sub">automated per 4,000-visit outpatient clinic per year</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">08 / 10</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 9 — Roadmap
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span>ROADMAP</span>
+    <span style="display:flex;align-items:center;gap:14px;">launchflow.tech <a class="nav-research-link no-print" href="careos-research-pitch-deck.html">Research Deck →</a></span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="eyebrow lime">Build phases</div>
+    <div class="roadmap-phases">
+      <div class="phase-card">
+        <span class="ph-tag now"><span style="width:6px;height:6px;border-radius:50%;background:var(--lime);display:inline-block;"></span>Now · Phase 1</span>
+        <h3>Foundation</h3>
+        <ul>
+          <li>FHIR R4 relay + HL7 v2 MLLP</li>
+          <li>SMART Backend Services</li>
+          <li>CDS Hooks (3 hooks live)</li>
+          <li>Relational CDS console</li>
+          <li>Patient Fishbowl™</li>
+          <li>Hash-chained audit log</li>
+          <li>Research network (IRB)</li>
+          <li>Deterministic workflow agents</li>
+        </ul>
+      </div>
+      <div class="phase-card">
+        <span class="ph-tag p2">Phase 2</span>
+        <h3>Depth</h3>
+        <ul>
+          <li>FHIR write-back to EHR</li>
+          <li>Per-user MFA</li>
+          <li>Column-level PHI encryption</li>
+          <li>Production VPS + backup cron</li>
+          <li>CQL for CDS rules</li>
+          <li>Simulated clinic load study</li>
+        </ul>
+      </div>
+      <div class="phase-card">
+        <span class="ph-tag p3">Phase 3</span>
+        <h3>Network</h3>
+        <ul>
+          <li>TEFCA / QHIN certification</li>
+          <li>CDS Hooks outbound (EHR-embedded)</li>
+          <li>e-Rx (Surescripts)</li>
+          <li>Pilot clinic time-motion study</li>
+          <li>Payer / prior auth (X12 EDI)</li>
+        </ul>
+      </div>
+      <div class="phase-card">
+        <span class="ph-tag p4">Phase 4</span>
+        <h3>Scale</h3>
+        <ul>
+          <li>Research escrow smart contracts</li>
+          <li>Population-level Bulk Data exports</li>
+          <li>Multi-clinic federation</li>
+          <li>Research sponsor marketplace</li>
+          <li>Patient-mediated exchange economy</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">09 / 10</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 10 — CTA / Contact
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s10">
+  <div class="nav-strip">
+    <span>CAREOS</span>
+    <span></span>
+    <span style="display:flex;align-items:center;gap:14px;">launchflow.tech <a class="nav-research-link no-print" href="careos-research-pitch-deck.html">Research Deck →</a></span>
+  </div>
+  <div class="rule"></div>
+  <div class="content">
+    <div class="wordmark-footer">
+      <span class="wf-care">CAREOS</span>
+      <span class="wf-sep"></span>
+      <span class="wf-lf">LaunchFlow</span>
+    </div>
+    <h2>Every patient deserves<br>one complete record.</h2>
+    <p class="sub">
+      CareOS is live at launchflow.tech — connecting Epic, Cerner, VA, and legacy HL7 v2 systems into one patient-mediated, standards-native relay. Pilot clinics, research partners, and health-IT teams welcome.
+    </p>
+    <div class="cta-links">
+      <div class="cta-link-tile">
+        <div class="cl-label">Live deployment</div>
+        <div class="cl-val">launchflow.tech</div>
+      </div>
+      <div class="cta-link-tile">
+        <div class="cl-label">Repository</div>
+        <div class="cl-val">github.com/IntuitiveSystems-irl/CareOS</div>
+      </div>
+      <div class="cta-link-tile">
+        <div class="cl-label">Audit chain proof</div>
+        <div class="cl-val">launchflow.tech/api/relay/audit/verify</div>
+      </div>
+      <div class="cta-link-tile">
+        <div class="cl-label">Contact</div>
+        <div class="cl-val">hi@businessintuitive.tech</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:rgba(255,255,255,.2);margin-top:8px;">Business Intuitive Inc. (DBA LaunchFlow) · Washington State · June 2026</div>
+  </div>
+  <div class="slide-num">10 / 10</div>
+</div>
+
+<script>
+  // Show chooser on load, hide slides
+  document.body.classList.add('deck-hidden');
+
+  function showDeck(e) {
+    e.preventDefault();
+    document.getElementById('chooser').style.display = 'none';
+    document.body.classList.remove('deck-hidden');
+  }
+</script>
+</body>
+</html>

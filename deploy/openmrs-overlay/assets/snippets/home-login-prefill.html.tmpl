@@ -1,0 +1,45 @@
+<!-- CAREOS-OVERLAY:login-prefill -->
+<style>
+#careos-login-note{background:#14170f;border:2px solid #c4ff4d;border-radius:10px;padding:14px 16px;margin:0 0 18px;color:#f3f5ee;font-family:'Space Grotesk',system-ui,sans-serif;font-size:14px;line-height:1.55;}
+#careos-login-note b{color:#c4ff4d;}
+#careos-login-note .sub{color:#9aa08c;font-size:12px;margin-top:8px;}
+</style>
+<script>
+/* Frictionless demo entry: pre-fill the shared demo clinician account and
+   pre-select a login location so the operator only has to click through.
+   Set CAREOS_PREFILL_CREDENTIALS=false in overlay.env for real deployments —
+   apply.py then omits this snippet entirely. */
+(function(){
+  var USER='__CAREOS_DEMO_USER__', PASS='__CAREOS_DEMO_PASS__';
+  function fire(el,t){ el.dispatchEvent(new Event(t,{bubbles:true})); }
+  function setVal(el,v){ el.value=v; fire(el,'input'); fire(el,'change'); }
+  function note(host,html){
+    if(host.querySelector('#careos-login-note')) return;
+    var n=document.createElement('div'); n.id='careos-login-note'; n.innerHTML=html;
+    host.insertBefore(n,host.firstChild);
+  }
+  function onLogin(){
+    var u=document.getElementById('username'), p=document.getElementById('password');
+    if(!u||!p) return;
+    if(!u.value) setVal(u,USER);
+    if(!p.value) setVal(p,PASS);
+    var body=(u.closest('form')||document).querySelector('.login-body');
+    if(body) note(body,"<b>Test account &mdash; ready to go.</b> The username and password are already filled in for you. Just click <b>Login</b> below, then pick any location to continue.<div class='sub'>Demo environment &middot; CareOS relational EHR</div>");
+  }
+  function onLocation(){
+    var sel=document.getElementById('location');
+    if(!sel) return;
+    if(sel.selectedIndex<=0){
+      for(var i=0;i<sel.options.length;i++){
+        if(sel.options[i].value){ sel.selectedIndex=i; fire(sel,'change'); break; }
+      }
+    }
+    var body=(sel.closest('form')||document).querySelector('.login-body');
+    if(body) note(body,"<b>Almost there.</b> A login location has been selected for you &mdash; just click <b>Continue</b>.<div class='sub'>Demo environment &middot; CareOS relational EHR</div>");
+  }
+  function tick(){ try{ onLogin(); onLocation(); }catch(e){} }
+  var n=0, iv=setInterval(function(){ n++; tick(); if(n>80) clearInterval(iv); },250);
+  window.addEventListener('hashchange', function(){ setTimeout(tick,200); });
+})();
+</script>
+<!-- /CAREOS-OVERLAY:login-prefill -->

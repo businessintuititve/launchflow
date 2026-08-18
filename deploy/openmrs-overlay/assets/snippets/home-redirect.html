@@ -1,0 +1,18 @@
+<!-- CAREOS-OVERLAY:home-redirect -->
+<script>
+/* After login + location selection, skip the Bahmni app-launcher menu and land
+   the clinician directly on the clinical patient list. */
+(function () {
+  function toClinical() {
+    try {
+      if (location.hash && location.hash.indexOf('/dashboard') !== -1) {
+        location.replace('/bahmni/clinical/index.html#/default/patient/search');
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('hashchange', toClinical);
+  window.addEventListener('load', toClinical);
+  toClinical();
+})();
+</script>
+<!-- /CAREOS-OVERLAY:home-redirect -->

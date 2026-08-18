@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareOS FHIR Relational EHR - Epic</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #0d0f0a; color: #f3f5ee; font-family: 'Space Grotesk', system-ui, sans-serif; height: 100%; }
+    .wrap { padding: 20px; max-width: 1400px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #2a2f22; }
+    .header h1 { margin: 0; font-size: 24px; }
+    .header-right { display: flex; gap: 20px; align-items: center; font-size: 12px; color: #9aa08c; }
+    .patient-info { display: flex; gap: 20px; align-items: center; margin-bottom: 20px; }
+    .avatar { width: 50px; height: 50px; border-radius: 12px; background: #c4ff4d; color: #111; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; }
+    .pt-details h2 { margin: 0; font-size: 18px; }
+    .pt-details p { margin: 4px 0; font-size: 13px; color: #9aa08c; }
+    .loading { text-align: center; padding: 40px; color: #9aa08c; }
+    .error { background: #3a1512; border: 1px solid #ff6b5b; border-radius: 8px; padding: 20px; color: #ffb3aa; margin: 20px 0; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; flex: 1; overflow-y: auto; }
+    .card { background: #14170f; border: 1px solid #2a2f22; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; }
+    .card h3 { margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; color: #9aa08c; font-weight: 600; }
+    .card-content { display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; max-height: 400px; }
+    .item { padding: 10px; background: #1b1f16; border-radius: 8px; border-left: 3px solid #c4ff4d; font-size: 13px; }
+    .item-title { font-weight: 600; color: #f3f5ee; }
+    .item-detail { font-size: 12px; color: #9aa08c; margin-top: 4px; }
+    .empty { color: #9aa08c; font-size: 13px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>CareOS FHIR Relational EHR</h1>
+      <div class="header-right">
+        <div>Connected to: <strong>Epic FHIR</strong></div>
+        <div id="connection-status">Connecting...</div>
+      </div>
+    </div>
+
+    <div id="patient-header" class="patient-info" style="display:none;">
+      <div class="avatar" id="avatar"></div>
+      <div class="pt-details">
+        <h2 id="patient-name"></h2>
+        <p id="patient-id"></p>
+        <p id="patient-dob"></p>
+      </div>
+    </div>
+
+    <div id="loading" class="loading">Loading patient data from Epic FHIR server...</div>
+    <div id="error" class="error" style="display:none;"></div>
+    
+    <div id="relational-view" style="display:none;">
+      <div class="grid">
+        <div class="card">
+          <h3>Conditions</h3>
+          <div class="card-content" id="conditions-list"></div>
+        </div>
+        <div class="card">
+          <h3>Medications</h3>
+          <div class="card-content" id="medications-list"></div>
+        </div>
+        <div class="card">
+          <h3>Allergies</h3>
+          <div class="card-content" id="allergies-list"></div>
+        </div>
+        <div class="card">
+          <h3>Observations</h3>
+          <div class="card-content" id="observations-list"></div>
+        </div>
+        <div class="card">
+          <h3>Encounters</h3>
+          <div class="card-content" id="encounters-list"></div>
+        </div>
+        <div class="card">
+          <h3>Immunizations</h3>
+          <div class="card-content" id="immunizations-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Use CareOS backend as FHIR proxy to Epic
+    const CAREOS_API = 'https://launchflow.tech/api';
+    let patientData = null;
+
+    // Get patient UUID from parent window or query param
+    function getPatientUuid() {
+      try {
+        if (window.parent && window.parent.location) {
+          const hash = window.parent.location.hash;
+          const match = hash.match(/\/patient\/([a-f0-9\-]+)/);
+          if (match) return match[1];
+        }
+      } catch (e) {}
+      const params = new URLSearchParams(window.location.search);
+      return params.get('patientUuid');
+    }
+
+    // Fetch FHIR resources via CareOS backend
+    async function fetchFHIR(resourceType, params = '') {
+      try {
+        const url = `${CAREOS_API}/fhir/${resourceType}${params}`;
+        const response = await fetch(url, {
+          headers: { 'Accept': 'application/fhir+json' },
+          credentials: 'include'
+        });
+        if (!response.ok) {
+          console.warn(`FHIR ${resourceType} returned ${response.status}`);
+          return null;
+        }
+        return await response.json();
+      } catch (e) {
+        console.error('FHIR fetch error:', e);
+        return null;
+      }
+    }
+
+    // Load patient and related FHIR resources
+    async function loadPatientData() {
+      const uuid = getPatientUuid();
+      if (!uuid) {
+        showError('No patient UUID provided. Expected ?patientUuid=<uuid>');
+        return;
+      }
+
+      try {
+        document.getElementById('connection-status').textContent = 'Fetching from Epic...';
+
+        // Fetch Patient resource
+        const patientRes = await fetchFHIR(`Patient/${uuid}`);
+        if (!patientRes) throw new Error('Could not load patient from Epic FHIR server');
+        
+        patientData = {
+          patient: patientRes,
+          conditions: [],
+          medications: [],
+          allergies: [],
+          observations: [],
+          encounters: [],
+          immunizations: []
+        };
+
+        // Fetch related FHIR resources in parallel
+        const [conditions, medications, allergies, observations, encounters, immunizations] = await Promise.all([
+          fetchFHIR('Condition', `?patient=${uuid}`),
+          fetchFHIR('MedicationRequest', `?patient=${uuid}`),
+          fetchFHIR('AllergyIntolerance', `?patient=${uuid}`),
+          fetchFHIR('Observation', `?patient=${uuid}`),
+          fetchFHIR('Encounter', `?patient=${uuid}`),
+          fetchFHIR('Immunization', `?patient=${uuid}`)
+        ]);
+
+        if (conditions?.entry) patientData.conditions = conditions.entry.map(e => e.resource);
+        if (medications?.entry) patientData.medications = medications.entry.map(e => e.resource);
+        if (allergies?.entry) patientData.allergies = allergies.entry.map(e => e.resource);
+        if (observations?.entry) patientData.observations = observations.entry.map(e => e.resource);
+        if (encounters?.entry) patientData.encounters = encounters.entry.map(e => e.resource);
+        if (immunizations?.entry) patientData.immunizations = immunizations.entry.map(e => e.resource);
+
+        document.getElementById('connection-status').textContent = 'Connected to Epic';
+        renderPatientData();
+      } catch (e) {
+        showError(`Error loading patient data: ${e.message}`);
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('error').style.display = 'block';
+      document.getElementById('error').textContent = msg;
+      document.getElementById('connection-status').textContent = 'Error';
+    }
+
+    function renderPatientData() {
+      const p = patientData.patient;
+      const name = p.name?.[0] || {};
+      const dob = p.birthDate;
+      const id = p.identifier?.[0]?.value || 'N/A';
+
+      // Render header
+      document.getElementById('patient-header').style.display = 'flex';
+      document.getElementById('patient-name').textContent = `${name.given?.[0] || ''} ${name.family || ''}`.trim() || 'Unknown';
+      document.getElementById('patient-id').textContent = `ID: ${id}`;
+      document.getElementById('patient-dob').textContent = `DOB: ${dob || 'N/A'}`;
+      document.getElementById('avatar').textContent = name.given ? (name.given[0][0] || '?').toUpperCase() : '?';
+
+      // Render cards
+      renderConditions();
+      renderMedications();
+      renderAllergies();
+      renderObservations();
+      renderEncounters();
+      renderImmunizations();
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('relational-view').style.display = 'block';
+    }
+
+    function renderConditions() {
+      const list = document.getElementById('conditions-list');
+      if (!patientData.conditions.length) {
+        list.innerHTML = '<div class="empty">No conditions recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.conditions.map(c => `
+        <div class="item">
+          <div class="item-title">${c.code?.coding?.[0]?.display || 'Unknown'}</div>
+          <div class="item-detail">Status: ${c.clinicalStatus?.coding?.[0]?.display || 'Unknown'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderMedications() {
+      const list = document.getElementById('medications-list');
+      if (!patientData.medications.length) {
+        list.innerHTML = '<div class="empty">No medications recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.medications.map(m => `
+        <div class="item">
+          <div class="item-title">${m.medicationCodeableConcept?.coding?.[0]?.display || 'Unknown'}</div>
+          <div class="item-detail">Status: ${m.status || 'Unknown'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAllergies() {
+      const list = document.getElementById('allergies-list');
+      if (!patientData.allergies.length) {
+        list.innerHTML = '<div class="empty">No allergies recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.allergies.map(a => `
+        <div class="item">
+          <div class="item-title">${a.code?.coding?.[0]?.display || 'Unknown'}</div>
+          <div class="item-detail">Reaction: ${a.reaction?.[0]?.manifestation?.[0]?.coding?.[0]?.display || 'Unknown'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderObservations() {
+      const list = document.getElementById('observations-list');
+      if (!patientData.observations.length) {
+        list.innerHTML = '<div class="empty">No observations recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.observations.slice(0, 10).map(o => `
+        <div class="item">
+          <div class="item-title">${o.code?.coding?.[0]?.display || 'Unknown'}</div>
+          <div class="item-detail">Value: ${o.valueQuantity?.value || o.valueString || 'N/A'} ${o.valueQuantity?.unit || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderEncounters() {
+      const list = document.getElementById('encounters-list');
+      if (!patientData.encounters.length) {
+        list.innerHTML = '<div class="empty">No encounters recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.encounters.map(e => `
+        <div class="item">
+          <div class="item-title">${e.type?.[0]?.coding?.[0]?.display || 'Encounter'}</div>
+          <div class="item-detail">Date: ${e.period?.start?.split('T')[0] || 'N/A'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderImmunizations() {
+      const list = document.getElementById('immunizations-list');
+      if (!patientData.immunizations.length) {
+        list.innerHTML = '<div class="empty">No immunizations recorded</div>';
+        return;
+      }
+      list.innerHTML = patientData.immunizations.map(i => `
+        <div class="item">
+          <div class="item-title">${i.vaccineCode?.coding?.[0]?.display || 'Unknown'}</div>
+          <div class="item-detail">Date: ${i.occurrenceDateTime?.split('T')[0] || 'N/A'}</div>
+        </div>
+      `).join('');
+    }
+
+    // Load on init
+    loadPatientData();
+  </script>
+</body>
+</html>

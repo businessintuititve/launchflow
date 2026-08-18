@@ -1,0 +1,8 @@
+# Local secrets
+overlay.env.local
+
+# Runtime temp files
+.tmp_*
+__pycache__/
+*.pyc
+*.pyo

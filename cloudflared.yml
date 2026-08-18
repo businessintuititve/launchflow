@@ -1,0 +1,14 @@
+tunnel: a95c9c15-df12-470c-b2be-cfe9ff869e89
+credentials-file: /Users/me./WebDev/careos/platform/a95c9c15-df12-470c-b2be-cfe9ff869e89.json
+
+ingress:
+  - hostname: launchflow.tech
+    service: http://localhost:9000
+  - hostname: www.launchflow.tech
+    service: http://localhost:9000
+  - hostname: wa.launchflow.tech
+    service: http://localhost:9000
+  - hostname: ehr.launchflow.tech
+    service: http://localhost:9000
+
+  - service: http_status:404

@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# OS
+.DS_Store
+**/.DS_Store
+
+# Build artifacts
+dist/
+**/dist/
+*.tsbuildinfo
+**/tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# TLS certs (regenerable, not credentials)
+.certs/
+
+# Backup / scratch files
+*.bak
+.bahmni-scratch/
+
+# Monitoring / watchdog state (host-local, not code)
+ops/watchdog/state/
+*.acted
+
+# Ambiguous token/session blob - excluded pending review
+a95c9c15-df12-470c-b2be-cfe9ff869e89.json
+
+# Docker volumes
+docker-volume-backups/
