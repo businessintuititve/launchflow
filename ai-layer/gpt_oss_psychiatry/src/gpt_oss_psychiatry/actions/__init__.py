@@ -1,0 +1,1 @@
+"""Clinical action gate."""

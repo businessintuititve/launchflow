@@ -1,0 +1,65 @@
+initialize:
+  - run: |
+      python3 -m venv .venv
+      source .venv/bin/activate
+      pip install -e ".[dev]"
+
+maintenance:
+  - run: |
+      test -d .venv || python3 -m venv .venv
+      source .venv/bin/activate
+      pip install -e ".[dev]" >/dev/null 2>&1
+
+knowledge:
+  - name: lint
+    contents: |
+      ruff check src tests
+      mypy src
+  - name: test
+    contents: |
+      pytest
+  - name: startup
+    contents: |
+      # Interactive CLI (requires Ollama running locally for LLM responses,
+      # but structured reasoning works without it):
+      source .venv/bin/activate
+      gpt-oss-psych --rxnorm-db ~/.local/share/gpt-oss-psychiatry/rxnorm.db \
+        --dailymed-db ~/.local/share/gpt-oss-psychiatry/dailymed_spl.db
+  - name: ingest-rxnorm
+    contents: |
+      source .venv/bin/activate
+      python3 scripts/rxnorm_import.py \
+        ~/Downloads/RxNorm_full_prescribe_*.zip \
+        --db ~/.local/share/gpt-oss-psychiatry/rxnorm.db
+  - name: ingest-dailymed
+    contents: |
+      source .venv/bin/activate
+      python3 scripts/ingest/dailymed_spl.py \
+        ~/Downloads/dm_spl_monthly_update_jul2026 \
+        --db ~/.local/share/gpt-oss-psychiatry/dailymed_spl.db
+  - name: ingest-loinc
+    contents: |
+      source .venv/bin/activate
+      python3 scripts/ingest/loinc.py \
+        ~/Downloads/Loinc_2.82.zip \
+        --db ~/.local/share/gpt-oss-psychiatry/loinc.db
+  - name: ingest-drugsatfda
+    contents: |
+      source .venv/bin/activate
+      python3 scripts/ingest/drugsatfda.py \
+        ~/Downloads/dafdata20260807 \
+        --db ~/.local/share/gpt-oss-psychiatry/drugsatfda.db
+  - name: ingest-umls-semantic-network
+    contents: |
+      source .venv/bin/activate
+      python3 scripts/ingest/umls_semantic_network.py \
+        ~/Downloads/sn_current.tar \
+        --db ~/.local/share/gpt-oss-psychiatry/umls_semnet.db
+  - name: benchmark
+    contents: |
+      source .venv/bin/activate
+      python3 scripts/run_benchmark.py
+  - name: benchmark-with-llm
+    contents: |
+      source .venv/bin/activate
+      python3 scripts/run_benchmark.py --include-llm --llm-model gpt-oss:20b

@@ -1,0 +1,178 @@
+{
+  "research_question": "Does chronic SSRI exposure modify therapeutic response to amphetamine treatment in humans with ADHD?",
+  "source_database": "pubmed",
+  "search_query": "(\"lisdexamfetamine\"[Title/Abstract] OR \"dextroamphetamine\"[Title/Abstract] OR \"mixed amphetamine salts\"[Title/Abstract] OR amphetamine[Title/Abstract]) AND (fluoxetine[Title/Abstract] OR sertraline[Title/Abstract] OR escitalopram[Title/Abstract] OR citalopram[Title/Abstract] OR paroxetine[Title/Abstract] OR \"selective serotonin reuptake inhibitor\"[Title/Abstract]) AND (ADHD[Title/Abstract] OR \"attention deficit hyperactivity disorder\"[Title/Abstract])",
+  "retrieved_at": "2026-08-15T22:19:55.625091+00:00",
+  "result_count": 5,
+  "retrieved_pmids": [
+    "41944631",
+    "41788094",
+    "40493916",
+    "39899194",
+    "39391390"
+  ],
+  "classification_summary": {
+    "DIRECT": 1,
+    "POTENTIALLY DIRECT — FULL TEXT REQUIRED": 0,
+    "INDIRECT": 4,
+    "NOT RELEVANT": 0,
+    "CLASSIFICATION ERROR": 0
+  },
+  "evidence_statement": "1 DIRECT record(s) identified in this PubMed search.",
+  "records": [
+    {
+      "pmid": "41944631",
+      "pmcid": "",
+      "doi": "10.1097/ICB.0000000000001920",
+      "title": "Uveal Effusion and Exudative Macular Detachment Secondary to SSRI and Dexamphetamine Overdose.",
+      "abstract": "To report a case of unilateral choroidal effusion and exudative macular detachment following intentional overdose involving paroxetine and dexamphetamine in an adolescent patient.\nA 14-year-old female with obsessive-compulsive disorder (OCD) and attention deficit/hyperactivity disorder (ADHD), taking paroxetine, dexamphetamine, guanfacine, and hydroxyzine, was admitted with serotonin syndrome and anticholinergic toxicity following ingestion of multiple medications. Two days later, she developed acute unilateral vision loss.\nExamination revealed global choroidal effusions and a serous macular detachment in the left eye, confirmed by optical coherence tomography (OCT) and B-scan ultrasonography. Fluorescein angiography (FA) showed late macular pooling without focal leakage. All systemic medications were discontinued upon admission. Over 6 weeks, the exudative detachment resolved, and visual acuity improved from 20/800 to 20/60. At 7 months, vision remained stable at 20/60, with complete anatomical resolution of subretinal fluid with near complete resolution of ellipsoid zone (EZ) attenuation on OCT.\nOverdose of selective serotonin reuptake inhibitors (SSRIs) has been associated with uveal effusion syndrome, and amphetamine-based stimulant use has been implicated in the development of central serous chorioretinopathy (CSCR). In this case, polypharmacy and overdose were associated with unilateral exudative retinal detachment and choroidal effusion, which resolved after discontinuing the offending agents.",
+      "journal": "Retinal cases & brief reports",
+      "publication_types": [
+        "Journal Article"
+      ],
+      "mesh_terms": [],
+      "evidence_assessment": {
+        "classification": "INDIRECT",
+        "reason": "The case report describes a single adolescent with ADHD who was exposed to both an SSRI (paroxetine) and an amphetamine (dexamphetamine). However, it does not provide any comparison between SSRI-exposed and non‑SSRI‑exposed groups, nor does it assess therapeutic response or functional outcomes related to amphetamine treatment. Therefore the evidence is indirect with respect to the research question.",
+        "criteria": {
+          "human_adhd_population": true,
+          "amphetamine_exposure": true,
+          "ssri_exposure_status": true,
+          "ssri_comparator_or_longitudinal_change": false,
+          "therapeutic_or_functional_outcome": false
+        },
+        "missing_information": [
+          "ssri_comparator_or_longitudinal_change",
+          "therapeutic_or_functional_outcome"
+        ],
+        "requires_full_text": false
+      }
+    },
+    {
+      "pmid": "41788094",
+      "pmcid": "PMC12957435",
+      "doi": "10.7759/cureus.102813",
+      "title": "Pharmacogenetic Considerations in Sertraline Augmentation With Quetiapine in an Adolescent Woman With Obsessive-Compulsive Disorder, Autism Spectrum Disorder, and Attention-Deficit Hyperactivity Disorder: A Case Report.",
+      "abstract": "Obsessive compulsive disorder (OCD) in children and young people commonly presents alongside neurodevelopmental comorbidities such as autism spectrum disorder (ASD) and attention-deficit hyperactivity disorder (ADHD). These presentations are often associated with greater functional impairment and pose significant diagnostic and treatment challenges. We describe the case of an adolescent woman with OCD, ASD, and ADHD who presented with a deterioration in her mental state, characterised by symmetry-related grooming and self-care rituals lasting up to four hours daily, low mood, poor sleep, social withdrawal, suicidal ideation, and marked impairment in daily functioning. She had previously been stabilised on sertraline (200 mg) and lisdexamfetamine (60 mg). Worsening symptoms and functional decline raised the possibility of benefit from antipsychotic augmentation, and quetiapine was initiated. This was guided by pharmacogenetic testing following a poor initial response to ADHD medication and adverse effects when sertraline was first commenced. After three months of treatment with quetiapine, she demonstrated functional improvement, including a reduction in symmetry rituals and improved social engagement. This case highlights the complexities of psychological and pharmacological management of OCD in the context of neurodevelopmental comorbidity. Improved understanding of precision psychiatry in OCD with ASD comorbidity may facilitate the development of more tailored treatment approaches, including neurodevelopmentally adapted psychological interventions and targeted pharmacological strategies.",
+      "journal": "Cureus",
+      "publication_types": [
+        "Case Reports",
+        "Journal Article"
+      ],
+      "mesh_terms": [],
+      "evidence_assessment": {
+        "classification": "INDIRECT",
+        "reason": "The case report describes an adolescent with ADHD who was concurrently on sertraline and lisdexamfetamine, but it does not provide a comparison of SSRI exposure versus non‑exposure or longitudinal change in SSRI status to assess its effect on amphetamine therapeutic response. The available information supports the presence of human ADHD participants, amphetamine exposure, SSRI exposure status, and a functional outcome, but lacks the necessary comparator or longitudinal data for SSRI exposure.",
+        "criteria": {
+          "human_adhd_population": true,
+          "amphetamine_exposure": true,
+          "ssri_exposure_status": true,
+          "ssri_comparator_or_longitudinal_change": false,
+          "therapeutic_or_functional_outcome": true
+        },
+        "missing_information": [
+          "ssri_comparator_or_longitudinal_change"
+        ],
+        "requires_full_text": false
+      }
+    },
+    {
+      "pmid": "40493916",
+      "pmcid": "PMC12169862",
+      "doi": "10.1097/DBP.0000000000001388",
+      "title": "Co-occurring Anxiety in a Child With Autism and ADHD.",
+      "abstract": "KM is an 11-year-old autistic boy followed by a developmental-behavioral pediatrician (DBP) practicing within a multidisciplinary autism center. He had been prescribed various attention-deficit hyperactivity disorder (ADHD) medications over the years, most recently dextroamphetamine-amphetamine extended-release capsule 10 mg daily.KM initially presented to the DBP for diagnostic confirmation of autism and ADHD at the age of 7 years. His school had conducted a detailed evaluation the year prior, indicating skills in the borderline range for cognitive, adaptive, and language functioning. Based on his developmental history, physical examination, review of school-based testing, and parent- and school-completed standardized questionnaires, he met Diagnostic and Statistical Manual of Mental Disorders, Fifth Edition (DSM-5) criteria for autism spectrum disorder and ADHD with combined presentation.When KM was between the ages of 8 and 10 years, he trialed several medications, including methylphenidate (which led to emotional lability), dextroamphetamine sulfate oral solution (which caused irritability), and clonidine (which led to destructive behavior). Notably, KM's parents were divorced and had differing opinions and experiences surrounding the efficacy and tolerability of his medications, which made medication trials more complex. He eventually was stabilized on extended-release dextroamphetamine-amphetamine at the age of 9 years, which both parents agreed was helpful for improving attention, despite the medication triggering a new self-injurious behavior of punching himself.At the age of 10 years, after 1 year of stability on dextroamphetamine-amphetamine extended-release capsule 10 mg daily, his parents chose not to refill the medication, to see whether it was still helpful for him. They observed that he seemed much \"happier\" with improved mood and decreased anxiety when dextroamphetamine-amphetamine was withheld; however, they did note worsened hyperactivity. A few weeks later, he began demonstrating increased symptoms of anxiety such as somatization and externalizing behaviors. This included frustration, aggression, and oppositionality, especially in anticipation of and/or when confronting anxious stimuli.His neuropsychologist and DBP collaborated to create a behavior monitoring plan to help his parents clarify and track his symptoms across households, with the goal of monitoring symptom severity and differentiating ADHD from anxiety-related symptoms. Because of this, his parents identified hyperactivity and impulsivity as KM's most problematic symptoms; therefore, dextroamphetamine-amphetamine extended-release 10 mg daily was restarted. Although this was effective for his hyperactivity, ongoing monitoring suggested that his anxiety symptoms continued to be clinically significant. The DBP consulted a psychiatrist who advised a trial of escitalopram in conjunction with dextroamphetamine-amphetamine. Several weeks after starting escitalopram 5 mg per day, KM exhibited reduced anxious thoughts and decreased aggression, but ongoing symptoms of inattention.Considering KM's complex presentation, how do we approach neuropsychological assessment, behavioral and therapeutic support, and psychopharmacology?",
+      "journal": "Journal of developmental and behavioral pediatrics : JDBP",
+      "publication_types": [
+        "Journal Article",
+        "Case Reports"
+      ],
+      "mesh_terms": [
+        "Humans",
+        "Attention Deficit Disorder with Hyperactivity",
+        "Male",
+        "Child",
+        "Autism Spectrum Disorder",
+        "Central Nervous System Stimulants",
+        "Comorbidity",
+        "Anxiety",
+        "Dextroamphetamine"
+      ],
+      "evidence_assessment": {
+        "classification": "DIRECT",
+        "reason": "The case report describes an 11‑year‑old child with ADHD who was treated with dextroamphetamine and later had escitalopram added; it reports changes in therapeutic response after SSRI exposure, satisfying all five criteria.",
+        "criteria": {
+          "human_adhd_population": true,
+          "amphetamine_exposure": true,
+          "ssri_exposure_status": true,
+          "ssri_comparator_or_longitudinal_change": true,
+          "therapeutic_or_functional_outcome": true
+        },
+        "missing_information": [],
+        "requires_full_text": false
+      }
+    },
+    {
+      "pmid": "39899194",
+      "pmcid": "PMC12031650",
+      "doi": "10.1007/s40272-025-00683-9",
+      "title": "Neuroimaging as a Tool for Advancing Pediatric Psychopharmacology.",
+      "abstract": "Neuroimaging, specifically magnetic resonance imaging (MRI), magnetic resonance spectroscopy (MRS), and positron emission tomography (PET), plays an important role in improving the therapeutic landscape of pediatric neuropsychopharmacology by detecting target engagement, pathway modulation, and disease-related changes in the brain. This review provides a comprehensive update on the application of neuroimaging to detect neural effects of psychotropic medication in pediatrics. Additionally, we discuss opportunities and challenges for expanding the use of neuroimaging to advance pediatric neuropsychopharmacology. PubMed and Embase were searched for studies published between 2012 and 2024 reporting neural effects of attention deficit hyperactivity disorder (ADHD) medications (e.g., methylphenidate, amphetamine, atomoxetine, guanfacine), selective serotonin reuptake inhibitors (e.g., fluoxetine, escitalopram, sertraline), serotonin/norepinephrine reuptake inhibitors (e.g., duloxetine, venlafaxine), second-generation antipsychotics (e.g., aripiprazole, olanzapine, risperidone, quetiapine, ziprasidone), and others (e.g., lithium, carbamazepine, lamotrigine, ketamine, naltrexone) used to treat pediatric psychiatric conditions. Of the studies identified (N = 57 in 3314 pediatric participants), most (86%, total participants n = 3045) used MRI to detect functional pathway modulation or anatomical changes. Fewer studies (14%, total participants n = 269) used MRS to understand neurochemical modulation. No studies used PET. Studies that included healthy controls detected normalization of disease-altered pathways following treatment. Studies that focused on affected youth detected neuromodulation following single-dose and ongoing treatment. Neuroimaging is positioned to serve as a biomarker capable of demonstrating acute brain modulation, predicting clinical response, and monitoring disease, yet biomarker validation requires further work. Neuroimaging is also well suited to fill the notable knowledge gap of long-term neuromodulatory effects of psychotropic medications in the context of ongoing brain development in children and adolescents. Future studies can leverage advancements in neuroimaging technology, acquisition, and analysis to fill these gaps and accelerate the discovery of novel therapeutics, leading to more effective prescribing and ensuring faster recovery.",
+      "journal": "Paediatric drugs",
+      "publication_types": [
+        "Journal Article",
+        "Review"
+      ],
+      "mesh_terms": [
+        "Humans",
+        "Child",
+        "Neuroimaging",
+        "Psychopharmacology",
+        "Psychotropic Drugs",
+        "Brain",
+        "Attention Deficit Disorder with Hyperactivity",
+        "Magnetic Resonance Imaging",
+        "Mental Disorders"
+      ],
+      "evidence_assessment": {
+        "classification": "INDIRECT",
+        "reason": "The review discusses neuroimaging studies involving ADHD medications (including amphetamines) and SSRIs in pediatric populations, but it does not provide evidence on SSRI exposure status versus therapeutic response to amphetamine treatment in humans with ADHD.",
+        "criteria": {
+          "human_adhd_population": null,
+          "amphetamine_exposure": null,
+          "ssri_exposure_status": null,
+          "ssri_comparator_or_longitudinal_change": null,
+          "therapeutic_or_functional_outcome": null
+        },
+        "missing_information": [],
+        "requires_full_text": false
+      }
+    },
+    {
+      "pmid": "39391390",
+      "pmcid": "PMC11465962",
+      "doi": "10.7759/cureus.69076",
+      "title": "Binge, Purge, and Wander: Navigating Bulimia and Attention Deficit Hyperactivity Disorder (ADHD).",
+      "abstract": "A 32-year-old woman with no prior medical conditions, but a history of anorexia nervosa (AN) diagnosed in adolescence, was referred for evaluation by an eating disorders (ED) specialist due to worsening bingeing and purging behaviors. Her clinical presentation was characterized by a body mass index (BMI) approaching the underweight range and frequent bingeing and purging episodes occurring twice daily, consistent with a diagnosis of BN. No other medical or psychiatric comorbidities were diagnosed, including mood, anxiety, and substance use disorders, which are often comorbid with ED. However, the patient reported significant difficulties in managing both personal and professional activities, attributing these challenges to impaired concentration. She had difficulty staying focused on tasks and was easily distracted by unrelated thoughts or stimuli. As a result, she often procrastinated on household and self-care tasks. She also reported problems with time management, frequently arriving late to work, struggling to complete assignments on time, and underestimating how long tasks would take. Initial treatment with fluoxetine and cognitive behavioral therapy (CBT) yielded no substantial improvement. Given the presence of symptoms suggestive of attention deficit hyperactivity disorder (ADHD), a one-month trial of lisdexamfetamine (LDX) was initiated. This intervention resulted in a marked reduction in bingeing and purging episodes and a notable improvement in the patient's concentration, thereby enhancing her overall quality of life. The importance of ADHD screening is underscored, particularly for high-functioning adult women who may not present typical symptoms. In this case, a thorough clinical assessment and detailed anamnesis raised suspicion of previously unrecognized ADHD, that may have been present since childhood. Although the literature on the comorbidity of ADHD and BN is limited, this case highlights a potential link between the two conditions. The significant improvement observed following the introduction of psychostimulants supports the hypothesis that untreated ADHD may contribute to the exacerbation of BN symptoms. Further research is essential to clarify the underlying mechanisms and establish a solid scientific basis for future clinical interventions and therapeutic strategies.",
+      "journal": "Cureus",
+      "publication_types": [
+        "Case Reports",
+        "Journal Article"
+      ],
+      "mesh_terms": [],
+      "evidence_assessment": {
+        "classification": "INDIRECT",
+        "reason": "The case report describes a single adult patient with suspected ADHD who was treated first with the SSRI fluoxetine and subsequently with lisdexamfetamine (an amphetamine derivative). While it reports improvement in concentration after stimulant initiation, it does not provide a comparison between SSRI exposure versus non‑exposure or longitudinal data on changes in SSRI status. Therefore, the evidence does not directly address whether chronic SSRI exposure modifies therapeutic response to amphetamines in ADHD patients.",
+        "criteria": {
+          "human_adhd_population": true,
+          "amphetamine_exposure": true,
+          "ssri_exposure_status": true,
+          "ssri_comparator_or_longitudinal_change": false,
+          "therapeutic_or_functional_outcome": true
+        },
+        "missing_information": [],
+        "requires_full_text": false
+      }
+    }
+  ]
+}

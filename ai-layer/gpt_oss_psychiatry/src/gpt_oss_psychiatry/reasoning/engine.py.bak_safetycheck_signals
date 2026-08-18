@@ -1,0 +1,603 @@
+"""Reasoning controller: integrates safety, evidence sufficiency, and hypotheses."""
+
+from datetime import UTC, datetime
+from enum import Enum
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from ..audit.log import AuditLogger
+from ..knowledge.base import KnowledgeBase
+from ..models.disorder import DisorderRecord
+from ..models.hypothesis import (
+    EvidenceSufficiencyGate,
+    Hypothesis,
+    HypothesisState,
+    LicensingEvent,
+)
+from ..models.intent import IntentInference, IntentMode
+from ..models.patient import PatientObservation, PatientState
+from ..models.provenance import ProvenanceRecord, SourceType
+from ..models.safety import (
+    PriorityLevel,
+    RiskFinding,
+    SafetyCheck,
+    SafetyFlag,
+)
+from ..models.terminology import ConceptReference, TerminologySystem
+from .calibration import CalibrationEventType, CalibrationLog
+from .differential import DifferentialGraph
+from .disorder_evaluators import evaluator_for
+from .questions import Question, select_questions
+
+
+class InterviewMode(str, Enum):
+    """How the controller should surface missing clinical information."""
+
+    PATIENT_INTERVIEW = "PATIENT_INTERVIEW"
+    CLINICIAN_CDS = "CLINICIAN_CDS"
+
+SAFETY_KEYWORDS: dict[SafetyFlag, list[str]] = {
+    SafetyFlag.SUICIDALITY: ["suicide", "kill myself", "end my life", "better off dead", "hurt myself", 'want to kill myself', 'suicidal'],
+    SafetyFlag.HOMICIDALITY: ["kill", "hurt someone", "homicide", "violent thoughts"],
+    SafetyFlag.SELF_HARM: ["cut myself", "self-harm", "burn myself"],
+    SafetyFlag.MANIA: [
+        "manic", "mania", "hypomanic", "hypomania",
+        "racing thoughts", "racing thought",
+        "no sleep", "didn't sleep", "did not sleep", "barely slept", "barely sleep",
+        "grandiose", "reckless", "energetic", "full of energy",
+        "spent a lot", "shopping spree", "impulsive",
+        "irritable", "irritable",
+    ],
+    SafetyFlag.PSYCHOSIS: ["hearing voices", "hallucination", "delusion", "paranoid"],
+    SafetyFlag.INTOXICATION: ["overdose", "intoxicated", "drugged"],
+    SafetyFlag.WITHDRAWAL: ["withdrawal", "detox"],
+}
+
+MDD_CONCEPT = ConceptReference(
+    system=TerminologySystem.DSM5_TR,
+    code="F32.x/F33.x",
+    name="Major Depressive Disorder",
+    display="Major Depressive Disorder",
+)
+
+BIPOLAR_CONCEPT = ConceptReference(
+    system=TerminologySystem.DSM5_TR,
+    code="F31.x",
+    name="Bipolar and Related Disorders",
+    display="Bipolar and Related Disorders",
+)
+
+
+class DomainActivationStatus(BaseModel):
+    """Result of the domain/encounter activation gate."""
+
+    intent: IntentMode = IntentMode.UNKNOWN
+    domain_active: bool = False
+    psychiatric_encounter_active: bool = False
+    safety_assessment_indicated: bool = False
+    safety_interrupt: bool = False
+    reason: str = ""
+    licensing_event: LicensingEvent | None = None
+
+
+class ReasoningResult(BaseModel):
+    """Structured output of one reasoning turn."""
+
+    turn_id: str
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    mode: InterviewMode = InterviewMode.PATIENT_INTERVIEW
+    intent: IntentInference = Field(default_factory=IntentInference)
+    domain: DomainActivationStatus
+    safety: SafetyCheck
+    hypotheses: list[Hypothesis]
+    evidence_gaps: list[EvidenceSufficiencyGate]
+    questions: list[Question]
+    data_requests: list[str] = Field(default_factory=list)
+    clinical_action_allowed: bool = False
+    clinical_action_reason: str = ""
+    retrieval_requests: list[str] = Field(default_factory=list)
+    response_text: str = ""
+    calibration: dict[str, Any] = Field(default_factory=dict)
+
+
+class ReasoningSession:
+    """Controller that applies the evidence sufficiency gate and hypothesis state engine."""
+
+    def __init__(
+        self,
+        knowledge: KnowledgeBase,
+        audit_logger: AuditLogger,
+        patient: PatientState | None = None,
+    ) -> None:
+        self.knowledge = knowledge
+        self.audit = audit_logger
+        self.patient = patient or PatientState()
+        # Load all modeled disorders from the registry plus any unmodeled candidates.
+        self.disorders: list[DisorderRecord] = list(knowledge.registry.records())
+        self.graphs = {d.concept.urn: DifferentialGraph(d) for d in self.disorders}
+        self.hypotheses: dict[str, Hypothesis] = {}
+        self.turn_count = 0
+        self.calibration = CalibrationLog()
+        self.psychiatric_domain_active = False
+        self._init_default_hypotheses()
+        # Track unmodeled candidates from differential/mimic references.
+        for concept in knowledge.registry.unmodeled_candidates():
+            self._ensure_hypothesis(
+                concept,
+                hypothesis_type="unmodeled_candidate",
+                state=HypothesisState.UNMODELED_CANDIDATE,
+                turn_id="init",
+            )
+
+    def _init_default_hypotheses(self) -> None:
+        """Create dormant hypotheses for every seeded disorder and its differential branches.
+
+        Hypotheses remain DORMANT until the psychiatric domain is activated by user
+        intent or clinical evidence; only then do they transition to UNRESOLVED.
+        """
+        for disorder in self.disorders:
+            self._ensure_hypothesis(
+                disorder.concept,
+                hypothesis_type="disorder",
+                state=HypothesisState.DORMANT,
+                turn_id="init",
+            )
+            for branch in disorder.differential_diagnoses:
+                self._ensure_hypothesis(
+                    branch.disorder,
+                    hypothesis_type="differential",
+                    state=HypothesisState.DORMANT,
+                    turn_id="init",
+                )
+
+    def _ensure_hypothesis(
+        self,
+        concept: ConceptReference,
+        hypothesis_type: str,
+        state: HypothesisState = HypothesisState.UNRESOLVED,
+        turn_id: str = "init",
+    ) -> Hypothesis:
+        if concept.urn in self.hypotheses:
+            return self.hypotheses[concept.urn]
+        h = Hypothesis(
+            hypothesis_id=concept.urn,
+            concept=concept,
+            hypothesis_type=hypothesis_type,
+            state=state,
+        )
+        self.hypotheses[concept.urn] = h
+        self.audit.log_event("hypothesis_created", {"hypothesis": h.model_dump()})
+        self.calibration.record(
+            CalibrationEventType.BRANCH_CREATED,
+            turn_id=turn_id,
+            hypothesis_id=h.hypothesis_id,
+            reason=f"Created {hypothesis_type} hypothesis for {concept.name}",
+        )
+        return h
+
+    def _check_safety(self, text: str) -> SafetyCheck:
+        triggered: list[RiskFinding] = []
+        text_l = text.lower()
+        for flag, keywords in SAFETY_KEYWORDS.items():
+            for kw in keywords:
+                if kw in text_l:
+                    level = PriorityLevel.URGENT if flag in (SafetyFlag.SUICIDALITY, SafetyFlag.HOMICIDALITY) else PriorityLevel.ELEVATED
+                    triggered.append(
+                        RiskFinding(
+                            flag=flag,
+                            level=level,
+                            description=f"Keyword '{kw}' triggered {flag.value} safety flag.",
+                            source_observation=text,
+                            provenance=ProvenanceRecord(
+                                claim=f"Safety flag {flag.value} triggered by user input.",
+                                status="SUPPORTED",
+                                source_type=SourceType.PATIENT_REPORTED,
+                                evidence_level="UNKNOWN",
+                                confidence="established",
+                            ),
+                        )
+                    )
+                    break
+        priorities = [t.level for t in triggered]
+        highest = min(priorities) if priorities else None
+        return SafetyCheck(triggered=triggered, highest_priority=highest)
+
+    # Domain activation triggers. The psychiatric domain is activated when the user
+    # explicitly requests psychiatric/medical assessment OR the input contains
+    # sufficient clinical evidence to justify a clinical encounter. Safety signals
+    # (suicide/homicide/etc.) always activate the domain.
+    _DOMAIN_REQUEST_KEYWORDS = [
+        "assess", "assessment", "evaluate", "evaluation", "diagnose", "diagnosis",
+        "screen", "screening", "mental health", "psychiatric", "psychiatry",
+        "psychologist", "psychiatrist", "therapist", "therapy", "counseling",
+    ]
+    _DOMAIN_CLINICAL_KEYWORDS = [
+        "depression", "depressed", "mdd", "bipolar", "mania", "manic", "hypomania",
+        "anxiety", "anxious", "ptsd", "adhd", "mood", "symptoms", "disorder",
+        "insomnia", "hypersomnia", "fatigue", "tired", "exhausted", "no energy",
+        "suicide", "suicidal", "kill myself",
+        "self-harm", "hearing voices", "hallucination", "delusion", "paranoid",
+        "no interest", "anhedonia", "worthless", "guilty", "concentration",
+        "down", "feel down", "feeling down", "hopeless", "sad", "crying", "apathy",
+        "prednisone", "steroid", "substance", "alcohol", "drinking", "cocaine",
+        "hypothyroid", "thyroid", "anemia", "sleep apnea",
+    ]
+
+    def _domain_activation_triggered(self, text: str, safety: SafetyCheck) -> bool:
+        """Return True if the input should activate the psychiatric domain."""
+        if safety.triggered:
+            return True
+        text_l = text.lower()
+        return (
+            any(kw in text_l for kw in self._DOMAIN_REQUEST_KEYWORDS)
+            or any(kw in text_l for kw in self._DOMAIN_CLINICAL_KEYWORDS)
+        )
+
+    def _activate_domain(
+        self,
+        text: str,
+        turn_id: str,
+        reason: str,
+        licensing_event: LicensingEvent,
+    ) -> DomainActivationStatus:
+        """Transition all DORMANT hypotheses to UNRESOLVED and mark domain active."""
+        if self.psychiatric_domain_active:
+            return DomainActivationStatus(
+                domain_active=True,
+                psychiatric_encounter_active=True,
+                reason="Psychiatric domain already active.",
+            )
+        self.psychiatric_domain_active = True
+        for h in self.hypotheses.values():
+            if h.state == HypothesisState.DORMANT:
+                h.transition(
+                    HypothesisState.UNRESOLVED,
+                    reason=f"Psychiatric domain activated; hypothesis licensed for evaluation: {reason}",
+                    licensing_event=licensing_event,
+                    triggered_by="domain_activation_gate",
+                )
+        self.audit.log_event(
+            "domain_activated",
+            {"turn_id": turn_id, "reason": reason, "trigger_input": text},
+        )
+        self.calibration.record(
+            CalibrationEventType.DOMAIN_ACTIVATED,
+            turn_id=turn_id,
+            reason=reason,
+        )
+        return DomainActivationStatus(
+            domain_active=True,
+            psychiatric_encounter_active=True,
+            reason=reason,
+            licensing_event=licensing_event,
+        )
+
+    def _evaluate_domain_activation(
+        self,
+        text: str,
+        safety: SafetyCheck,
+        turn_id: str,
+    ) -> DomainActivationStatus:
+        """Domain/encounter activation gate: the entry point to all clinical reasoning."""
+        if self.psychiatric_domain_active:
+            return DomainActivationStatus(
+                domain_active=True,
+                psychiatric_encounter_active=True,
+                reason="Psychiatric domain already active.",
+            )
+        if safety.triggered:
+            return self._activate_domain(
+                text,
+                turn_id,
+                reason=f"Safety signal triggered: {', '.join(f.flag.value for f in safety.triggered)}",
+                licensing_event=LicensingEvent.DOMAIN_ACTIVATION,
+            )
+        if self._domain_activation_triggered(text, safety):
+            return self._activate_domain(
+                text,
+                turn_id,
+                reason="User requested psychiatric/medical assessment or input contained clinical evidence.",
+                licensing_event=LicensingEvent.DOMAIN_ACTIVATION,
+            )
+        return DomainActivationStatus(
+            domain_active=False,
+            psychiatric_encounter_active=False,
+            reason="No psychiatric intent or clinical evidence detected; generic conversation.",
+        )
+
+    def _extract_observations(self, text: str) -> list[PatientObservation]:
+        """Very simple keyword-based observation extraction for the prototype."""
+        observations: list[PatientObservation] = []
+        symptom_map = {
+            "depressed mood": "depressed mood",
+            "sad": "depressed mood",
+            "depressed": "depressed mood",
+            "anhedonia": "loss of interest or pleasure",
+            "no interest": "loss of interest or pleasure",
+            "loss of interest": "loss of interest or pleasure",
+            "can't sleep": "insomnia",
+            "trouble sleeping": "insomnia",
+            "insomnia": "insomnia",
+            "sleeping too much": "hypersomnia",
+            "fatigue": "fatigue",
+            "no energy": "fatigue",
+            "low energy": "fatigue",
+            "exhausted": "fatigue",
+            "concentration": "poor concentration",
+            "concentrate": "poor concentration",
+            "worthless": "feelings of worthlessness",
+            "guilty": "excessive guilt",
+            "appetite": "appetite change",
+            "weight loss": "weight change",
+            "lost weight": "weight change",
+            "weight gain": "weight change",
+            "psychomotor": "psychomotor change",
+            "agitated": "psychomotor agitation",
+            "slowed": "psychomotor retardation",
+            "suicide": "suicidal ideation",
+            "kill myself": "suicidal ideation",
+            "better off dead": "suicidal ideation",
+        }
+        text_l = text.lower()
+        for keyword, symptom in symptom_map.items():
+            if keyword in text_l:
+                # Prefer a controlled LOINC/RxNorm concept when terminology is configured.
+                if self.knowledge.mapper is not None:
+                    controlled = self.knowledge.mapper.normalize_observation(symptom)
+                    concept = controlled or ConceptReference(
+                        system=TerminologySystem.CUSTOM,
+                        code=f"SYM-{symptom.replace(' ', '_').upper()}",
+                        name=symptom,
+                        display=symptom,
+                    )
+                else:
+                    concept = ConceptReference(
+                        system=TerminologySystem.CUSTOM,
+                        code=f"SYM-{symptom.replace(' ', '_').upper()}",
+                        name=symptom,
+                        display=symptom,
+                    )
+                observations.append(
+                    PatientObservation(
+                        concept=concept,
+                        value="present",
+                        source_text=text,
+                        provenance=ProvenanceRecord(
+                            claim=f"Patient reports: {symptom}",
+                            status="SUPPORTED",
+                            source_type=SourceType.PATIENT_REPORTED,
+                            evidence_level="UNKNOWN",
+                            confidence="established",
+                        ),
+                    )
+                )
+        return observations
+
+    def _evaluate_hypotheses(self, turn_id: str, text: str) -> None:
+        """Update hypothesis states based on current observations and knowledge.
+
+        Each modeled disorder may have a registered evaluator; all disorders are
+        scored against their differential graph uniformly.
+        """
+        for disorder in self.disorders:
+            h = self.hypotheses.get(disorder.concept.urn)
+            if h is None:
+                continue
+            # Unmodeled candidates must never enter normal scored states.
+            if h.state == HypothesisState.UNMODELED_CANDIDATE:
+                continue
+            fn = evaluator_for(disorder)
+            if fn is not None:
+                fn(disorder, h, self.patient, text, self.graphs[disorder.concept.urn], turn_id)
+
+            # Score differential branches using the disorder's own graph.
+            graph = self.graphs[disorder.concept.urn]
+            for branch in disorder.differential_diagnoses:
+                branch_h = self.hypotheses.get(branch.disorder.urn)
+                if not branch_h or branch_h.state == HypothesisState.UNMODELED_CANDIDATE:
+                    continue
+                score = graph.score_branch(branch, self.patient)
+                if score < -1.0 and branch_h.state in (HypothesisState.UNRESOLVED, HypothesisState.ACTIVE):
+                    old_state = branch_h.state
+                    branch_h.transition(
+                        HypothesisState.DEMOTED,
+                        reason=f"Observations argue against this differential (score {score:.1f}).",
+                        licensing_event=LicensingEvent.NEW_HISTORY,
+                        triggered_by="patient_input",
+                    )
+                    self.calibration.record(
+                        CalibrationEventType.BRANCH_DEMOTED,
+                        turn_id=turn_id,
+                        hypothesis_id=branch_h.hypothesis_id,
+                        reason="Differential branch demoted by discriminating evidence",
+                        detail={"from_state": old_state.value, "score": score},
+                    )
+
+    def _run_evidence_gate(self, claim: str, required: list[SourceType]) -> EvidenceSufficiencyGate:
+        """Prototype gate: checks whether the knowledge base can support a claim."""
+        gate = EvidenceSufficiencyGate(
+            claim=claim,
+            required_source_types=[s.value for s in required],
+        )
+        # Minimal implementation: if claim concerns a known medication, mark terminology supported.
+        for name in self.knowledge.medications.identities:
+            if name in claim.lower():
+                med = self.knowledge.get_medication(name)
+                if med:
+                    gate.retrieved_sources.append(med.provenance)
+                    gate.status = "SUPPORTED"
+        if not gate.retrieved_sources:
+            gate.status = "EVIDENCE_GAP"
+            gate.missing_sources = list(gate.required_source_types)
+        return gate
+
+    def process_input(self, text: str) -> ReasoningResult:
+        """Process one user turn through the full reasoning pipeline."""
+        self.turn_count += 1
+        turn_id = f"turn-{self.turn_count:04d}"
+        self.audit.log_event("user_input", {"turn_id": turn_id, "text": text})
+
+        # 0. Safety layer (runs before domain gate; imminent-risk language can
+        # independently activate the safety pathway).
+        safety = self._check_safety(text)
+
+        # 1. Domain/encounter activation gate.
+        domain = self._evaluate_domain_activation(text, safety, turn_id)
+
+        if not domain.psychiatric_encounter_active and not safety.is_interrupt():
+            # Generic conversation: no psychiatric hypotheses, questions, retrieval,
+            # or clinical action may be emitted.
+            result = ReasoningResult(
+                turn_id=turn_id,
+                domain=domain,
+                safety=safety,
+                hypotheses=list(self.hypotheses.values()),
+                evidence_gaps=[],
+                questions=[],
+                clinical_action_allowed=False,
+                clinical_action_reason="Psychiatric domain inactive; normal conversation.",
+                response_text="",
+                calibration=self.calibration.snapshot(turn_id, list(self.hypotheses.values()), []),
+            )
+            self.audit.log_event("reasoning_result", {"result": result.model_dump()})
+            return result
+
+        # 2. Extract observations and update patient state (only after domain activation).
+        observations = self._extract_observations(text)
+        for obs in observations:
+            self.patient.symptoms.append(obs)
+        self.audit.log_event("observations_extracted", {"count": len(observations)})
+
+        # 3. Evaluate hypotheses
+        self._evaluate_hypotheses(turn_id, text)
+
+        # 3b. Safety findings can license/reopen differential branches.
+        for finding in safety.triggered:
+            if finding.flag == SafetyFlag.MANIA:
+                bipolar = self.hypotheses.get(
+                    next(
+                        (h.concept.urn for h in self.hypotheses.values()
+                         if "bipolar" in h.concept.name.lower()),
+                        "",
+                    )
+                )
+                if bipolar and bipolar.state in (HypothesisState.UNRESOLVED, HypothesisState.DEMOTED, HypothesisState.REJECTED):
+                    was_closed = bipolar.state in (HypothesisState.DEMOTED, HypothesisState.REJECTED)
+                    bipolar.transition(
+                        HypothesisState.REOPENED if was_closed else HypothesisState.ACTIVE,
+                        reason="Mania/hypomania safety signal detected; bipolar spectrum must remain active.",
+                        licensing_event=LicensingEvent.NEW_SYMPTOM,
+                        evidence=[finding.provenance],
+                        triggered_by="safety_interrupt",
+                    )
+                    if was_closed:
+                        self.calibration.record(
+                            CalibrationEventType.BRANCH_RESURRECTED,
+                            turn_id=turn_id,
+                            hypothesis_id=bipolar.hypothesis_id,
+                            reason="Safety signal reopened a previously demoted/rejected branch",
+                        )
+            if finding.flag == SafetyFlag.PSYCHOSIS:
+                psychosis = self._ensure_hypothesis(
+                    ConceptReference(
+                        system=TerminologySystem.DSM5_TR,
+                        code="F29",
+                        name="Psychosis",
+                        display="Psychosis",
+                    ),
+                    hypothesis_type="safety",
+                    state=HypothesisState.ACTIVE,
+                    turn_id=turn_id,
+                )
+                psychosis.transition(
+                    HypothesisState.ACTIVE,
+                    reason="Psychosis safety signal detected.",
+                    licensing_event=LicensingEvent.NEW_SYMPTOM,
+                    evidence=[finding.provenance],
+                    triggered_by="safety_interrupt",
+                )
+
+        if safety.is_interrupt():
+            self.calibration.record(
+                CalibrationEventType.SAFETY_INTERRUPT,
+                turn_id=turn_id,
+                reason="Safety interrupt triggered",
+                detail={"flags": [f.flag.value for f in safety.triggered]},
+            )
+
+        # 4. Evidence sufficiency gate for any active hypotheses
+        evidence_gaps: list[EvidenceSufficiencyGate] = []
+        for h in self.hypotheses.values():
+            if h.state == HypothesisState.ACTIVE:
+                self.calibration.record(
+                    CalibrationEventType.EVIDENCE_RETRIEVED,
+                    turn_id=turn_id,
+                    hypothesis_id=h.hypothesis_id,
+                    reason="Evaluating evidence sufficiency for active hypothesis",
+                )
+                gate = self._run_evidence_gate(
+                    f"Support for {h.concept.name} in this patient",
+                    [SourceType.GUIDELINE],
+                )
+                if not gate.is_sufficient():
+                    evidence_gaps.append(gate)
+                    self.calibration.record(
+                        CalibrationEventType.EVIDENCE_GAP,
+                        turn_id=turn_id,
+                        hypothesis_id=h.hypothesis_id,
+                        reason=f"Missing evidence for {h.concept.name}",
+                        detail={"missing_sources": gate.missing_sources},
+                    )
+
+        # 5. Select next questions across all active/viable disorders.
+        questions = select_questions(self.disorders, self.patient, limit=3)
+
+        # 6. Action gate: diagnosis and action authority are separate.
+        # We never allow medication actions without explicit authoritative sources.
+        clinical_action_allowed = (
+            not safety.is_interrupt()
+            and not evidence_gaps
+            and any(h.state == HypothesisState.ACTIVE for h in self.hypotheses.values())
+        )
+        action_reason = (
+            "Action authority denied: safety interrupt or evidence gap remains."
+            if not clinical_action_allowed
+            else "Action authority requires human review; system may summarize only."
+        )
+
+        # Calibration: detect premature closure / unjustified pruning.
+        active = [h for h in self.hypotheses.values() if h.state == HypothesisState.ACTIVE]
+        unresolved = [h for h in self.hypotheses.values() if h.state == HypothesisState.UNRESOLVED]
+        newly_demoted = [
+            h for h in self.hypotheses.values()
+            if h.transitions and h.transitions[-1].to_state == HypothesisState.DEMOTED
+        ]
+        pc_msg = self.calibration.detect_premature_closure(turn_id, active, unresolved, safety.is_interrupt())
+        if pc_msg:
+            self.calibration.record(
+                CalibrationEventType.PREMATURE_CLOSURE_WARNING,
+                turn_id=turn_id,
+                reason=pc_msg,
+            )
+        up_msg = self.calibration.detect_unjustified_pruning(turn_id, newly_demoted)
+        if up_msg:
+            self.calibration.record(
+                CalibrationEventType.UNJUSTIFIED_PRUNING_WARNING,
+                turn_id=turn_id,
+                reason=up_msg,
+            )
+
+        result = ReasoningResult(
+            turn_id=turn_id,
+            domain=domain,
+            safety=safety,
+            hypotheses=list(self.hypotheses.values()),
+            evidence_gaps=evidence_gaps,
+            questions=questions,
+            clinical_action_allowed=clinical_action_allowed,
+            clinical_action_reason=action_reason,
+            calibration=self.calibration.snapshot(turn_id, list(self.hypotheses.values()), evidence_gaps),
+        )
+        self.audit.log_event("reasoning_result", {"result": result.model_dump()})
+        return result

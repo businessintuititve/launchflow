@@ -1,0 +1,73 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gpt-oss-psychiatry"
+version = "0.1.0"
+description = "Locally-run, source-grounded psychiatric knowledge and reasoning system."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Local GPT-OSS Psychiatry Project" }
+]
+keywords = ["psychiatry", "clinical-decision-support", "rxnorm", "llm", "safety"]
+dependencies = [
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.3,<3",
+    "fastapi>=0.111,<1",
+    "uvicorn[standard]>=0.30,<1",
+    "httpx>=0.27,<1",
+    "sqlalchemy>=2.0,<3",
+    "click>=8.1,<9",
+    "rich>=13.7,<14",
+    "pyyaml>=6.0.1,<7",
+    # Deterministic, rule-based clinical NLP (ConText negation/experiencer).
+    # No statistical model is required; the pipeline runs on spacy.blank("en").
+    "medspacy>=1.3,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2,<9",
+    "pytest-asyncio>=0.23,<1",
+    "ruff>=0.5,<1",
+    "mypy>=1.11,<2",
+    "pre-commit>=3.7,<4",
+]
+
+[project.scripts]
+gpt-oss-psych = "gpt_oss_psychiatry.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gpt_oss_psychiatry"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "C4", "SIM"]
+ignore = ["E501", "UP042"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true
+plugins = ["pydantic.mypy"]
+
+# medspaCy ships no type stubs or py.typed marker. It is used only behind the
+# ClinicalNlp facade in gpt_oss_psychiatry.nlp, which exposes typed models.
+[[tool.mypy.overrides]]
+module = ["medspacy.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
